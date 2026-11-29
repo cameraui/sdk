@@ -75,6 +75,8 @@ class CameraInput(TypedDict):
     """Probed video codec of this source. Filled by the server once the stream has been probed; absent until then."""
     audioCodecs: NotRequired[list[AudioCodec]]
     """Probed audio codecs of this source (camera to client, deduplicated, in track order). Filled by the server once the stream has been probed; absent until then."""
+    hasAudio: NotRequired[bool]
+    """True when the probed source sends audio, also in a codec that is not an ``AudioCodec``. Absent until the stream has been probed, and for a source without audio."""
     backchannelAudioCodec: NotRequired[AudioCodec]
     """Probed talkback audio codec (client to camera). Present only when the probed source has a backchannel."""
     childSourceId: NotRequired[str]

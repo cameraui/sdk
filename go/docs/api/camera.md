@@ -845,6 +845,10 @@ CameraInput is a camera video input/source with resolved URLs.
 	    // client, deduplicated, in track order). Filled by the server once the
 	    // stream has been probed; empty until then.
 	    AudioCodecs []AudioCodec `msgpack:"audioCodecs,omitempty" json:"audioCodecs,omitempty"`
+	    // HasAudio is true when the probed source sends audio, also in a codec that
+	    // is not an AudioCodec. False until the stream has been probed, and for a
+	    // source without audio.
+	    HasAudio bool `msgpack:"hasAudio,omitempty" json:"hasAudio,omitempty"`
 	    // BackchannelAudioCodec is the probed talkback audio codec (client to
 	    // camera). Set only when the probed source has a backchannel.
 	    BackchannelAudioCodec AudioCodec `msgpack:"backchannelAudioCodec,omitempty" json:"backchannelAudioCodec,omitempty"`
