@@ -139,7 +139,6 @@ export const batteryMeta = defineSensor({
   assignmentKey: 'battery',
   multiProvider: false,
   isDetectionType: false,
-  cameraBound: true,
   properties: {
     [BatteryProperty.Level]: { type: 'number', min: 0, max: 100, unit: '%' },
     [BatteryProperty.Charging]: {

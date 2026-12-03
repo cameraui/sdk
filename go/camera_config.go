@@ -76,11 +76,14 @@ type AssignedPlugin struct {
 	ID string `msgpack:"id" json:"id"`
 	// Name is the plugin display name.
 	Name string `msgpack:"name" json:"name"`
+	// SensorID is the sensor the camera uses for this slot, owned by the plugin above. Empty while that plugin's sensor has not registered yet.
+	SensorID string `msgpack:"sensorId,omitempty" json:"sensorId,omitempty"`
 }
 
 // PluginAssignments maps sensor types to their assigned plugin(s) for a camera.
-// Single-provider sensor types use *AssignedPlugin (nil when unassigned).
-// Multi-provider sensor types use []AssignedPlugin.
+// A single-provider slot (*AssignedPlugin, nil when unassigned) names the one sensor
+// the camera uses for that type. A multi-provider slot ([]AssignedPlugin) holds one
+// entry per sensor in use. The camera controller and the hub name plugins.
 type PluginAssignments struct {
 	// Single-provider sensors
 

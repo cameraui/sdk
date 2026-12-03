@@ -126,6 +126,8 @@ export interface AssignedPlugin {
   id: string;
   /** Plugin display name. */
   name: string;
+  /** Sensor the camera uses for this slot, owned by the plugin above. Unset while that plugin's sensor has not registered yet. */
+  sensorId?: string;
 }
 
 /** @internal */
@@ -135,9 +137,10 @@ type MultiProviderAssignmentKey = Extract<(typeof SENSOR_META)[number], { multiP
 
 /**
  * Plugin assignments for a camera, keyed by the assignment keys the SDK sensor
- * registry declares. Single-provider sensors and the camera controller hold one
- * plugin; multi-provider sensors and the hub hold an array. Derived from the
- * registry so a new sensor type gains its assignment slot automatically.
+ * registry declares. A single-provider slot names the one sensor the camera uses
+ * for that type, a multi-provider slot holds one entry per sensor in use, and the
+ * camera controller and the hub name plugins. Derived from the registry so a new
+ * sensor type gains its assignment slot automatically.
  */
 export type PluginAssignments = Partial<Record<SingleProviderAssignmentKey, AssignedPlugin>> &
   Partial<Record<MultiProviderAssignmentKey, AssignedPlugin[]>> & {

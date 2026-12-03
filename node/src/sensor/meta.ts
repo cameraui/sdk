@@ -355,8 +355,6 @@ export interface SensorMeta {
   readonly isDetectionType: boolean;
   /** Value description per property, keyed by property name. */
   readonly properties: Readonly<Record<string, SensorPropertySpec>>;
-  /** Sensor only makes sense attached to a camera, never standalone. */
-  readonly cameraBound?: boolean;
   /** Sensor can be pinned as a UI shortcut. */
   readonly shortcutable?: boolean;
   /** Condition under which this sensor arms an automation cascade. */

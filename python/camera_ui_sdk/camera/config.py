@@ -164,14 +164,17 @@ class AssignedPlugin(TypedDict):
     """Plugin ID."""
     name: str
     """Plugin display name."""
+    sensorId: NotRequired[str]
+    """Sensor the camera uses for this slot, owned by the plugin above. Unset while that plugin's sensor has not registered yet."""
 
 
 class PluginAssignments(TypedDict, total=False):
     """
     Plugin assignments for a camera, keyed by sensor type.
 
-    Single-provider sensors and the camera controller hold one plugin;
-    multi-provider sensors and the hub hold a list.
+    A single-provider slot names the one sensor the camera uses for that type,
+    a multi-provider slot holds one entry per sensor in use, and the camera
+    controller and the hub name plugins.
     """
 
     motion: AssignedPlugin

@@ -306,7 +306,6 @@ export const ptzMeta = defineSensor({
   assignmentKey: 'ptz',
   multiProvider: false,
   isDetectionType: false,
-  cameraBound: true,
   properties: {
     [PTZProperty.Position]: { type: 'object', writable: true, keys: ['pan', 'tilt', 'zoom'] },
     [PTZProperty.Moving]: { type: 'boolean' },
