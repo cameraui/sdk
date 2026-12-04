@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import abstractmethod
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any, Generic, NotRequired
 
 from typing_extensions import TypedDict, TypeVar
@@ -66,6 +66,7 @@ class SegmenterSensor(Sensor[dict[str, Any], TStorage, str], Generic[TStorage]):
         device: DeviceInfo | None = None,
         primary: bool = False,
         property_specs: Mapping[str, PropertySpecOverride] | None = None,
+        capabilities: Sequence[str] | None = None,
     ) -> None:
         super().__init__(
             name,
@@ -75,6 +76,7 @@ class SegmenterSensor(Sensor[dict[str, Any], TStorage, str], Generic[TStorage]):
             device=device,
             primary=primary,
             property_specs=property_specs,
+            capabilities=capabilities,
         )
 
     @property

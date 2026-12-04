@@ -121,6 +121,10 @@ type AdoptedSensor struct {
 	Name string `msgpack:"name" json:"name"`
 	// Type is the sensor type the plugin offered it as.
 	Type SensorType `msgpack:"type" json:"type"`
+	// Capabilities are the capabilities the sensor had in the last run, if any.
+	Capabilities []string `msgpack:"capabilities,omitempty" json:"capabilities,omitempty"`
+	// PropertySpecs are the property specs the plugin set in the last run, see BaseSensor.SetPropertySpec.
+	PropertySpecs map[string]PropertySpecOverride `msgpack:"propertySpecs,omitempty" json:"propertySpecs,omitempty"`
 }
 
 var registerSlots = make(chan struct{}, 8) // hundreds of registrations in flight at once outrun the call timeout on a starting host
@@ -1059,5 +1063,13 @@ func syncAssignedCameras(target Sensor, cameraIDs []string) {
 }
 
 func toAdopted(data *storedSensorData) AdoptedSensor {
-	return AdoptedSensor{ID: data.ID, NativeID: data.NativeID, Address: data.Address, Name: data.Name, Type: data.Type}
+	return AdoptedSensor{
+		ID:            data.ID,
+		NativeID:      data.NativeID,
+		Address:       data.Address,
+		Name:          data.Name,
+		Type:          data.Type,
+		Capabilities:  data.Capabilities,
+		PropertySpecs: data.PropertySpecOverrides,
+	}
 }

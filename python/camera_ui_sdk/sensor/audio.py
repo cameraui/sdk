@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from abc import abstractmethod
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from enum import StrEnum
 from typing import Any, Generic, Literal, NotRequired, Protocol, overload, runtime_checkable
 
@@ -123,6 +123,7 @@ class AudioSensor(Sensor[AudioSensorProperties, TStorage, str], Generic[TStorage
         device: DeviceInfo | None = None,
         primary: bool = False,
         property_specs: Mapping[str, PropertySpecOverride] | None = None,
+        capabilities: Sequence[str] | None = None,
     ) -> None:
         super().__init__(
             name,
@@ -132,6 +133,7 @@ class AudioSensor(Sensor[AudioSensorProperties, TStorage, str], Generic[TStorage
             device=device,
             primary=primary,
             property_specs=property_specs,
+            capabilities=capabilities,
         )
         self._write_state(
             {

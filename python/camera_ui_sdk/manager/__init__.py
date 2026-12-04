@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from ..plugin.notifier import Notification
     from ..sensor.base import SensorType
     from ..sensor.device import DeviceInfo
+    from ..sensor.property_spec import PropertySpecOverride
 
 
 class CoreManagerEvent(TypedDict):
@@ -517,6 +518,12 @@ class AdoptedSensor(TypedDict):
 
     type: SensorType
     """Sensor type the plugin offered it as."""
+
+    capabilities: NotRequired[list[str]]
+    """Capabilities the sensor had in the last run, if any."""
+
+    propertySpecs: NotRequired[dict[str, PropertySpecOverride]]
+    """Property specs the plugin set in the last run, see ``setPropertySpec()``."""
 
 
 class CreateDownloadOptions(TypedDict):

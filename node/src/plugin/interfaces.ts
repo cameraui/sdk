@@ -323,11 +323,13 @@ export interface SensorDiscoveryProvider {
   /**
    * Called once at startup, right after `configureCameras()`, with every
    * sensor the user adopted from this plugin. Build and return one runtime
-   * sensor per record, always, from the record's type and name alone; the
-   * host binds each returned sensor to its record by `nativeId`. Report what
-   * the source looks like on the sensor itself (`setSourceState`,
-   * `setAddress`) as soon as you know: a record the source no longer has gets
-   * `setSourceState('removed')`, it is never dropped here.
+   * sensor per record, always, from the record's type and name; pass its
+   * `capabilities` and `propertySpecs` on as sensor options so the sensor
+   * starts with what it had in the last run. The host binds each returned
+   * sensor to its record by `nativeId`. Report what the source looks like on
+   * the sensor itself (`setSourceState`, `setAddress`) as soon as you know: a
+   * record the source no longer has gets `setSourceState('removed')`, it is
+   * never dropped here.
    *
    * @param sensors - The adopted sensors of this plugin.
    *

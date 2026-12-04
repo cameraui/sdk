@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from enum import StrEnum
 from typing import Any, Generic, Literal, Protocol, overload, runtime_checkable
 
@@ -108,6 +108,7 @@ class LawnMowerControl(RobotControl[LawnMowerControlProperties, TStorage, str], 
         device: DeviceInfo | None = None,
         primary: bool = False,
         property_specs: Mapping[str, PropertySpecOverride] | None = None,
+        capabilities: Sequence[str] | None = None,
     ) -> None:
         super().__init__(
             name,
@@ -117,6 +118,7 @@ class LawnMowerControl(RobotControl[LawnMowerControlProperties, TStorage, str], 
             device=device,
             primary=primary,
             property_specs=property_specs,
+            capabilities=capabilities,
         )
 
     @property

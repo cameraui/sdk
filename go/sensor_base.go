@@ -207,12 +207,13 @@ type sensorLifecycle interface {
 }
 
 type sensorOptions struct {
-	nativeID string
-	origin   string
-	address  string
-	device   *DeviceInfo
-	primary  bool
-	specs    map[string]PropertySpecOverride
+	nativeID     string
+	origin       string
+	address      string
+	device       *DeviceInfo
+	primary      bool
+	specs        map[string]PropertySpecOverride
+	capabilities []string
 }
 
 // BaseSensor is the base struct for all sensors. Embed this in concrete sensor types.
@@ -291,7 +292,7 @@ func NewBaseSensor(name string, opts ...SensorOption) BaseSensor {
 		membership:           membership,
 		specOverrides:        maps.Clone(cfg.specs),
 		properties:           make(map[string]any),
-		capabilities:         make([]string, 0),
+		capabilities:         append([]string{}, cfg.capabilities...),
 		propertyChanged:      NewSubject[SensorPropertyChange](),
 		capabilitiesChanged:  NewSubject[[]string](),
 		assignmentChanged:    NewSubject[[]string](),
@@ -935,6 +936,14 @@ func WithPropertySpec(property string, spec *PropertySpecOverride) SensorOption 
 			o.specs = map[string]PropertySpecOverride{}
 		}
 		o.specs[property] = *spec
+	}
+}
+
+// WithCapabilities sets the capabilities the sensor starts with, such as the
+// last known ones of an adopted sensor.
+func WithCapabilities(capabilities ...string) SensorOption {
+	return func(o *sensorOptions) {
+		o.capabilities = capabilities
 	}
 }
 

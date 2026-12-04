@@ -80,25 +80,26 @@ type sensorRegistration struct {
 }
 
 type storedSensorData struct {
-	ID                string                        `msgpack:"id"`
-	Type              SensorType                    `msgpack:"type"`
-	Name              string                        `msgpack:"name"`
-	DisplayName       string                        `msgpack:"displayName"`
-	NativeID          string                        `msgpack:"nativeId,omitempty"`
-	PluginID          string                        `msgpack:"pluginId"`
-	AssignedCameraIDs []string                      `msgpack:"assignedCameraIds"`
-	BoundCameraID     string                        `msgpack:"boundCameraId,omitempty"`
-	Address           string                        `msgpack:"address,omitempty"`
-	SourceState       SensorSourceState             `msgpack:"sourceState,omitempty"`
-	Exposed           bool                          `msgpack:"exposed"`
-	Connected         bool                          `msgpack:"connected"`
-	Properties        map[string]any                `msgpack:"properties,omitempty"`
-	Capabilities      []string                      `msgpack:"capabilities,omitempty"`
-	RequiresFrames    bool                          `msgpack:"requiresFrames,omitempty"`
-	ShortName         string                        `msgpack:"shortName,omitempty"`
-	Device            *SensorDevice                 `msgpack:"device,omitempty"`
-	Primary           bool                          `msgpack:"primary,omitempty"`
-	PropertySpecs     map[string]SensorPropertySpec `msgpack:"propertySpecs,omitempty"`
+	ID                    string                          `msgpack:"id"`
+	Type                  SensorType                      `msgpack:"type"`
+	Name                  string                          `msgpack:"name"`
+	DisplayName           string                          `msgpack:"displayName"`
+	NativeID              string                          `msgpack:"nativeId,omitempty"`
+	PluginID              string                          `msgpack:"pluginId"`
+	AssignedCameraIDs     []string                        `msgpack:"assignedCameraIds"`
+	BoundCameraID         string                          `msgpack:"boundCameraId,omitempty"`
+	Address               string                          `msgpack:"address,omitempty"`
+	SourceState           SensorSourceState               `msgpack:"sourceState,omitempty"`
+	Exposed               bool                            `msgpack:"exposed"`
+	Connected             bool                            `msgpack:"connected"`
+	Properties            map[string]any                  `msgpack:"properties,omitempty"`
+	Capabilities          []string                        `msgpack:"capabilities,omitempty"`
+	RequiresFrames        bool                            `msgpack:"requiresFrames,omitempty"`
+	ShortName             string                          `msgpack:"shortName,omitempty"`
+	Device                *SensorDevice                   `msgpack:"device,omitempty"`
+	Primary               bool                            `msgpack:"primary,omitempty"`
+	PropertySpecs         map[string]SensorPropertySpec   `msgpack:"propertySpecs,omitempty"`
+	PropertySpecOverrides map[string]PropertySpecOverride `msgpack:"propertySpecOverrides,omitempty"`
 }
 
 type sensorEventMessage struct {

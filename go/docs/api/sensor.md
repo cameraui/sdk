@@ -5317,6 +5317,13 @@ SensorOption configures a sensor at construction time.
 
 WithAddress sets the sensor's current address at the source, e.g. a Home Assistant entity id. Display only, may change over time; identity is the native id.
 
+<a name="WithCapabilities"></a>
+### func WithCapabilities
+
+	func WithCapabilities(capabilities ...string) SensorOption
+
+WithCapabilities sets the capabilities the sensor starts with, such as the last known ones of an adopted sensor.
+
 <a name="WithDevice"></a>
 ### func WithDevice
 

@@ -157,6 +157,10 @@ AdoptedSensor is a sensor the user adopted; what the host hands a SensorDiscover
 	    Name string `msgpack:"name" json:"name"`
 	    // Type is the sensor type the plugin offered it as.
 	    Type SensorType `msgpack:"type" json:"type"`
+	    // Capabilities are the capabilities the sensor had in the last run, if any.
+	    Capabilities []string `msgpack:"capabilities,omitempty" json:"capabilities,omitempty"`
+	    // PropertySpecs are the property specs the plugin set in the last run, see BaseSensor.SetPropertySpec.
+	    PropertySpecs map[string]PropertySpecOverride `msgpack:"propertySpecs,omitempty" json:"propertySpecs,omitempty"`
 	}
 
 <a name="AssignedPlugin"></a>
@@ -169,6 +173,8 @@ AssignedPlugin is plugin assignment info \(id \+ display name\).
 	    ID  string `msgpack:"id" json:"id"`
 	    // Name is the plugin display name.
 	    Name string `msgpack:"name" json:"name"`
+	    // SensorID is the sensor the camera uses for this slot, owned by the plugin above. Empty while that plugin's sensor has not registered yet.
+	    SensorID string `msgpack:"sensorId,omitempty" json:"sensorId,omitempty"`
 	}
 
 <a name="AssistantModelChunk"></a>
@@ -1415,7 +1421,7 @@ Example:
 <a name="PluginAssignments"></a>
 ## type PluginAssignments
 
-PluginAssignments maps sensor types to their assigned plugin\(s\) for a camera. Single\-provider sensor types use \*AssignedPlugin \(nil when unassigned\). Multi\-provider sensor types use \[\]AssignedPlugin.
+PluginAssignments maps sensor types to their assigned plugin\(s\) for a camera. A single\-provider slot \(\*AssignedPlugin, nil when unassigned\) names the one sensor the camera uses for that type. A multi\-provider slot \(\[\]AssignedPlugin\) holds one entry per sensor in use. The camera controller and the hub name plugins.
 
 	type PluginAssignments struct {
 	
@@ -1819,7 +1825,9 @@ Identity is the source's stable id \(DiscoveredSensor.ID\), never an address; th
 	    // ConfigureAdoptedSensors is called once at startup, right after
 	    // ConfigureCameras, with every sensor the user adopted from this plugin.
 	    // Build and return one runtime sensor per record, always, from the
-	    // record's type and name alone; the host binds each returned sensor to
+	    // record's type and name; pass its Capabilities and PropertySpecs on
+	    // with WithCapabilities and WithPropertySpec so the sensor starts with
+	    // what it had in the last run. The host binds each returned sensor to
 	    // its record by native id. Report what the source looks like on the
 	    // sensor itself (SetSourceState, SetAddress) as soon as you know: a
 	    // record the source no longer has gets SensorSourceStateRemoved, it is

@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import time
 from abc import ABC, abstractmethod
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from enum import StrEnum
 from typing import (
     TYPE_CHECKING,
@@ -13,6 +13,7 @@ from typing import (
     Protocol,
     TypedDict,
     TypeVar,
+    cast,
     runtime_checkable,
 )
 from uuid import uuid4
@@ -408,6 +409,7 @@ class Sensor(ABC, Generic[TProperties, TStorage, TCapability]):
         device: DeviceInfo | None = None,
         primary: bool = False,
         property_specs: Mapping[str, PropertySpecOverride] | None = None,
+        capabilities: Sequence[str] | None = None,
     ) -> None:
         self._name = name
         self._id = str(uuid4())  # provisional id, replaced by the host's persistent id at registration
@@ -425,7 +427,9 @@ class Sensor(ABC, Generic[TProperties, TStorage, TCapability]):
         self._plugin_id: str | None = None
         self._assigned_camera_ids: list[str] = []
         self._assignment_locked = False
-        self._capabilities: list[TCapability] = []
+        self._capabilities: list[TCapability] = list(
+            dict.fromkeys(cast("Sequence[TCapability]", capabilities or ()))
+        )
         self._property_changed_subject: Subject[SensorPropertyChangeData] = Subject()
         self._capabilities_changed_subject: Subject[list[TCapability]] = Subject()
         self._assignment_changed_subject: Subject[list[str]] = Subject()

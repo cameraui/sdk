@@ -121,7 +121,9 @@ type SensorDiscoveryProvider interface {
 	// ConfigureAdoptedSensors is called once at startup, right after
 	// ConfigureCameras, with every sensor the user adopted from this plugin.
 	// Build and return one runtime sensor per record, always, from the
-	// record's type and name alone; the host binds each returned sensor to
+	// record's type and name; pass its Capabilities and PropertySpecs on
+	// with WithCapabilities and WithPropertySpec so the sensor starts with
+	// what it had in the last run. The host binds each returned sensor to
 	// its record by native id. Report what the source looks like on the
 	// sensor itself (SetSourceState, SetAddress) as soon as you know: a
 	// record the source no longer has gets SensorSourceStateRemoved, it is

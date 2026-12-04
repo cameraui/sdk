@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any, ClassVar, Generic
 
 from typing_extensions import TypedDict, TypeVar
@@ -42,6 +42,7 @@ class MeasurementInfo(Sensor[TProperties, TStorage, str], Generic[TProperties, T
         device: DeviceInfo | None = None,
         primary: bool = False,
         property_specs: Mapping[str, PropertySpecOverride] | None = None,
+        capabilities: Sequence[str] | None = None,
     ) -> None:
         super().__init__(
             name,
@@ -51,6 +52,7 @@ class MeasurementInfo(Sensor[TProperties, TStorage, str], Generic[TProperties, T
             device=device,
             primary=primary,
             property_specs=property_specs,
+            capabilities=capabilities,
         )
         self._write_state({"current": self._initial})
 

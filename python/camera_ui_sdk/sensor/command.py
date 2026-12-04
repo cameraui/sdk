@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import threading
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any, Generic
 
 from typing_extensions import TypedDict, TypeVar
@@ -45,6 +45,7 @@ class CommandControl(Sensor[TProperties, TStorage, TCapability], Generic[TProper
         device: DeviceInfo | None = None,
         primary: bool = False,
         property_specs: Mapping[str, PropertySpecOverride] | None = None,
+        capabilities: Sequence[str] | None = None,
     ) -> None:
         super().__init__(
             name,
@@ -54,6 +55,7 @@ class CommandControl(Sensor[TProperties, TStorage, TCapability], Generic[TProper
             device=device,
             primary=primary,
             property_specs=property_specs,
+            capabilities=capabilities,
         )
         self._command_reset_timer: threading.Timer | None = None
         self._write_state({"command": ""})

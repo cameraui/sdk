@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from typing import Any, Generic
 
 from typing_extensions import TypedDict, TypeVar
@@ -36,6 +36,7 @@ class BinarySensor(Sensor[TProperties, TStorage, str], Generic[TProperties, TSto
         device: DeviceInfo | None = None,
         primary: bool = False,
         property_specs: Mapping[str, PropertySpecOverride] | None = None,
+        capabilities: Sequence[str] | None = None,
     ) -> None:
         super().__init__(
             name,
@@ -45,6 +46,7 @@ class BinarySensor(Sensor[TProperties, TStorage, str], Generic[TProperties, TSto
             device=device,
             primary=primary,
             property_specs=property_specs,
+            capabilities=capabilities,
         )
         self._write_state({"detected": False})
 

@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import threading
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from enum import StrEnum
 from typing import Any, Generic, Literal, NotRequired, Protocol, overload, runtime_checkable
 
@@ -119,6 +119,7 @@ class AccessTrigger(Sensor[AccessTriggerProperties, TStorage, str], Generic[TSto
         device: DeviceInfo | None = None,
         primary: bool = False,
         property_specs: Mapping[str, PropertySpecOverride] | None = None,
+        capabilities: Sequence[str] | None = None,
     ) -> None:
         super().__init__(
             name,
@@ -128,6 +129,7 @@ class AccessTrigger(Sensor[AccessTriggerProperties, TStorage, str], Generic[TSto
             device=device,
             primary=primary,
             property_specs=property_specs,
+            capabilities=capabilities,
         )
         self._result_reset_timer: threading.Timer | None = None
         self._write_state(

@@ -461,6 +461,7 @@ export abstract class Sensor<TProperties extends object, TStorage extends object
     this._address = options?.address;
     if (options?.device) this._membership = { device: options.device, primary: options.primary ?? false };
     if (options?.propertySpecs) this._specOverrides = { ...options.propertySpecs };
+    if (options?.capabilities) this._capabilities = [...new Set(options.capabilities)] as TCapability[];
     this._propertiesStore = {} as TProperties;
   }
 
@@ -1014,4 +1015,6 @@ export interface SensorOptions {
   primary?: boolean;
   /** What the device accepts per property, see `setPropertySpec()`. */
   propertySpecs?: Readonly<Record<string, PropertySpecOverride>>;
+  /** Capabilities the sensor starts with, such as the last known ones of an adopted sensor. */
+  capabilities?: readonly string[];
 }

@@ -5,6 +5,7 @@ import type { BasePlugin, PluginInterfaces } from '../plugin/interfaces.js';
 import type { Notification } from '../plugin/notifier.js';
 import type { SensorType } from '../sensor/base.js';
 import type { DeviceInfo } from '../sensor/device.js';
+import type { PropertySpecOverride } from '../sensor/meta.js';
 import type { UnitSystem } from './units.js';
 
 export * from './units.js';
@@ -608,4 +609,8 @@ export interface AdoptedSensor {
   name: string;
   /** Sensor type the plugin offered it as. */
   type: SensorType;
+  /** Capabilities the sensor had in the last run, if any. */
+  capabilities?: string[];
+  /** Property specs the plugin set in the last run, see `setPropertySpec()`. */
+  propertySpecs?: Record<string, PropertySpecOverride>;
 }

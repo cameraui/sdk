@@ -97,6 +97,7 @@ class ButtonTrigger(Sensor[ButtonTriggerProperties, TStorage, str], Generic[TSto
         device: DeviceInfo | None = None,
         primary: bool = False,
         property_specs: Mapping[str, PropertySpecOverride] | None = None,
+        capabilities: Sequence[str] | None = None,
     ) -> None:
         super().__init__(
             name,
@@ -106,6 +107,7 @@ class ButtonTrigger(Sensor[ButtonTriggerProperties, TStorage, str], Generic[TSto
             device=device,
             primary=primary,
             property_specs=property_specs,
+            capabilities=capabilities,
         )
         self._presses: tuple[ButtonPress, ...] = tuple(dict.fromkeys([ButtonPress.Single, *(presses or [])]))
         self._press_reset_timer: threading.Timer | None = None

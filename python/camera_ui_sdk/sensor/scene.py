@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import threading
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from enum import StrEnum
 from typing import Any, Generic, Literal, Protocol, overload, runtime_checkable
 
@@ -81,6 +81,7 @@ class SceneControl(Sensor[SceneControlProperties, TStorage, str], Generic[TStora
         device: DeviceInfo | None = None,
         primary: bool = False,
         property_specs: Mapping[str, PropertySpecOverride] | None = None,
+        capabilities: Sequence[str] | None = None,
     ) -> None:
         super().__init__(
             name,
@@ -90,6 +91,7 @@ class SceneControl(Sensor[SceneControlProperties, TStorage, str], Generic[TStora
             device=device,
             primary=primary,
             property_specs=property_specs,
+            capabilities=capabilities,
         )
         self._active_reset_timer: threading.Timer | None = None
         self._write_state({SceneProperty.Active.value: False})
