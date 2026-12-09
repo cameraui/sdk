@@ -251,6 +251,7 @@ type BaseSensor struct {
 	propertyChanged      *Subject[SensorPropertyChange]
 	capabilitiesChanged  *Subject[[]string]
 	assignmentChanged    *Subject[[]string]
+	useChanged           *Subject[bool]
 	connectedChanged     *Subject[bool]
 	sourceStateChanged   *Subject[SensorSourceState]
 	deviceInfoChanged    *Subject[*SensorDevice]
@@ -259,6 +260,7 @@ type BaseSensor struct {
 	active               bool
 	assignmentLocked     bool
 	requiresFrames       bool
+	use                  *sensorUse
 }
 
 // NewBaseSensor creates the embedded base for a concrete sensor type. The id it
@@ -296,6 +298,7 @@ func NewBaseSensor(name string, opts ...SensorOption) BaseSensor {
 		propertyChanged:      NewSubject[SensorPropertyChange](),
 		capabilitiesChanged:  NewSubject[[]string](),
 		assignmentChanged:    NewSubject[[]string](),
+		useChanged:           NewSubject[bool](),
 		connectedChanged:     NewSubject[bool](),
 		sourceStateChanged:   NewSubject[SensorSourceState](),
 		deviceInfoChanged:    NewSubject[*SensorDevice](),
@@ -652,6 +655,18 @@ func (s *BaseSensor) IsAssigned() bool {
 	return len(s.assignedCameraIDs) > 0
 }
 
+// IsUsed reports whether a camera uses the sensor for its type, true on camera.ui versions that don't report it.
+func (s *BaseSensor) IsUsed() bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.use == nil || s.use.Used
+}
+
+// OnUseChanged fires with whether a camera uses the sensor whenever that changes.
+func (s *BaseSensor) OnUseChanged(callback func(bool)) *Disposable {
+	return s.useChanged.Subscribe(callback)
+}
+
 func (s *BaseSensor) setPluginID(id string) {
 	s.pluginID = id
 }
@@ -674,6 +689,21 @@ func (s *BaseSensor) setAssignmentLocked() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.assignmentLocked = true
+}
+
+func (s *BaseSensor) setUse(use *sensorUse) {
+	s.mu.Lock()
+	if s.use != nil && s.use.Run == use.Run && s.use.Seq >= use.Seq {
+		s.mu.Unlock()
+		return
+	}
+	changed := use.Used != (s.use == nil || s.use.Used)
+	next := *use
+	s.use = &next
+	s.mu.Unlock()
+	if changed {
+		s.useChanged.Next(use.Used)
+	}
 }
 
 func (s *BaseSensor) setAssignedCameras(cameraIDs []string) {
@@ -857,9 +887,11 @@ func (s *BaseSensor) cleanup() {
 	s.sourceUpdateFn = nil
 	s.registered = false
 	s.assignedCameraIDs = nil
+	s.use = nil
 	s.propertyChanged.Complete()
 	s.capabilitiesChanged.Complete()
 	s.assignmentChanged.Complete()
+	s.useChanged.Complete()
 	s.connectedChanged.Complete()
 	s.sourceStateChanged.Complete()
 	s.deviceInfoChanged.Complete()

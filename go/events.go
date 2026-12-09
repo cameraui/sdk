@@ -77,6 +77,19 @@ type sensorRegistration struct {
 	StateSubject      bool                          `msgpack:"stateSubject"`
 	DeviceState       *sensorDeviceState            `msgpack:"deviceState,omitempty"`
 	PropertySpecs     map[string]SensorPropertySpec `msgpack:"propertySpecs,omitempty"`
+	Use               *sensorUse                    `msgpack:"use,omitempty"`
+}
+
+type sensorUse struct {
+	Used bool   `msgpack:"used"`
+	Run  string `msgpack:"run"`
+	Seq  int64  `msgpack:"seq"`
+}
+
+type sensorUseChangedData struct {
+	SensorID string    `msgpack:"sensorId"`
+	PluginID string    `msgpack:"pluginId"`
+	Use      sensorUse `msgpack:"use"`
 }
 
 type storedSensorData struct {
@@ -87,6 +100,7 @@ type storedSensorData struct {
 	NativeID              string                          `msgpack:"nativeId,omitempty"`
 	PluginID              string                          `msgpack:"pluginId"`
 	AssignedCameraIDs     []string                        `msgpack:"assignedCameraIds"`
+	Use                   *sensorUse                      `msgpack:"use,omitempty"`
 	BoundCameraID         string                          `msgpack:"boundCameraId,omitempty"`
 	Address               string                          `msgpack:"address,omitempty"`
 	SourceState           SensorSourceState               `msgpack:"sourceState,omitempty"`

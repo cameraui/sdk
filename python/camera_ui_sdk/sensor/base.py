@@ -24,6 +24,7 @@ from ..internal.sensor_rpc import (
     SensorDeviceState,
     SensorJSON,
     SensorMembership,
+    SensorUse,
     SourceUpdateFn,
     is_source_reachable,
 )
@@ -427,12 +428,14 @@ class Sensor(ABC, Generic[TProperties, TStorage, TCapability]):
         self._plugin_id: str | None = None
         self._assigned_camera_ids: list[str] = []
         self._assignment_locked = False
+        self._use: SensorUse | None = None
         self._capabilities: list[TCapability] = list(
             dict.fromkeys(cast("Sequence[TCapability]", capabilities or ()))
         )
         self._property_changed_subject: Subject[SensorPropertyChangeData] = Subject()
         self._capabilities_changed_subject: Subject[list[TCapability]] = Subject()
         self._assignment_changed_subject: Subject[list[str]] = Subject()
+        self._use_changed_subject: Subject[bool] = Subject()
         self._connected_changed_subject: Subject[bool] = Subject()
         self._source_state_changed_subject: Subject[SensorSourceState | None] = Subject()
         self._device_info_changed_subject: Subject[SensorDevice | None] = Subject()
@@ -577,6 +580,11 @@ class Sensor(ABC, Generic[TProperties, TStorage, TCapability]):
         return len(self._assigned_camera_ids) > 0
 
     @property
+    def isUsed(self) -> bool:
+        """Whether a camera uses the sensor for its type, ``True`` on camera.ui versions that don't report it."""
+        return self._use["used"] if self._use is not None else True
+
+    @property
     def props(self) -> PropertiesProxy[TProperties]:
         """Read-only view of the property values."""
         return self._properties_proxy
@@ -590,6 +598,11 @@ class Sensor(ABC, Generic[TProperties, TStorage, TCapability]):
     def onAssignmentChanged(self) -> Observable[list[str]]:
         """Emits the camera id list whenever the user changes the sensor's camera assignments."""
         return self._assignment_changed_subject.as_observable()
+
+    @property
+    def onUseChanged(self) -> Observable[bool]:
+        """Emits whether a camera uses the sensor whenever that changes."""
+        return self._use_changed_subject.as_observable()
 
     @property
     def onConnectedChanged(self) -> Observable[bool]:
@@ -985,6 +998,14 @@ class Sensor(ABC, Generic[TProperties, TStorage, TCapability]):
     def _setAssignmentLocked(self) -> None:
         self._assignment_locked = True
 
+    def _setUse(self, use: SensorUse) -> None:
+        if self._use is not None and self._use["run"] == use["run"] and self._use["seq"] >= use["seq"]:
+            return
+        changed = use["used"] != self.isUsed
+        self._use = use
+        if changed:
+            self._use_changed_subject.next(use["used"])
+
     def _setPluginId(self, plugin_id: str) -> None:
         self._plugin_id = plugin_id
 
@@ -1031,9 +1052,11 @@ class Sensor(ABC, Generic[TProperties, TStorage, TCapability]):
         self._storage = None
         self._registered = False
         self._assigned_camera_ids = []
+        self._use = None
         self._property_changed_subject.complete()
         self._capabilities_changed_subject.complete()
         self._assignment_changed_subject.complete()
+        self._use_changed_subject.complete()
         self._connected_changed_subject.complete()
         self._source_state_changed_subject.complete()
         self._device_info_changed_subject.complete()

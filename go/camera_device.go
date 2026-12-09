@@ -38,6 +38,7 @@ type sensorInternalInit interface {
 	setOuter(outer Sensor) error
 	setAssignedCameras(cameraIDs []string)
 	setAssignmentLocked()
+	setUse(use *sensorUse)
 	applyDeviceState(state *sensorDeviceState)
 	applyPropertySpecs(specs map[string]SensorPropertySpec)
 	setStorage(storage *DeviceStorage)
@@ -463,6 +464,14 @@ func (d *CameraDevice) addSensor(s Sensor) error {
 
 	sensorJSON.ModelSpec = detectorModelSpec(s)
 
+	// assignment and use changes arrive on the global stream the sensor manager owns, a use change can beat the reply
+	tracked := d.api != nil && d.api.SensorManager != nil
+	if tracked {
+		if err := d.api.SensorManager.ensureGlobalSubscription(); err != nil {
+			return err
+		}
+	}
+
 	registerResult, err := d.registryProxy.Invoke(ctx, "registerSensor", sensorJSON, d.info.ID, map[string]any{"assignCameraId": d.camera.ID})
 	if err != nil {
 		return fmt.Errorf("failed to register sensor: %w", err)
@@ -474,8 +483,7 @@ func (d *CameraDevice) addSensor(s Sensor) error {
 	applyRegistration(si, registration)
 	si.setAssignmentLocked()
 
-	// assignment changes arrive on the global stream the sensor manager owns
-	if d.api != nil && d.api.SensorManager != nil {
+	if tracked {
 		if err := d.api.SensorManager.trackCameraSensor(s); err != nil {
 			return err
 		}
@@ -1258,6 +1266,9 @@ func (g *refreshGuard) answer(mark uint64, apply func()) {
 
 func applyRegistration(si sensorInternalInit, registration *sensorRegistration) {
 	si.setAssignedCameras(registration.AssignedCameraIDs)
+	if registration.Use != nil {
+		si.setUse(registration.Use)
+	}
 	if registration.DeviceState != nil {
 		si.applyDeviceState(registration.DeviceState)
 	}

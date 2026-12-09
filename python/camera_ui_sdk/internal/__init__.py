@@ -17,6 +17,7 @@ if TYPE_CHECKING:
         SensorJSON,
         SensorMembership,
         SensorSourcePatch,
+        SensorUse,
         SourceUpdateFn,
         is_source_reachable,
     )
@@ -35,6 +36,7 @@ __all__ = [
     "SensorDeviceState",
     "SensorMembership",
     "SensorSourcePatch",
+    "SensorUse",
     "SourceUpdateFn",
     "DetectionEventMessage",
     "IceServer",
@@ -61,6 +63,7 @@ _LAZY: dict[str, tuple[str, str]] = {
     "SensorDeviceState": (".sensor_rpc", "SensorDeviceState"),
     "SensorMembership": (".sensor_rpc", "SensorMembership"),
     "SensorSourcePatch": (".sensor_rpc", "SensorSourcePatch"),
+    "SensorUse": (".sensor_rpc", "SensorUse"),
     "SourceUpdateFn": (".sensor_rpc", "SourceUpdateFn"),
     "is_source_reachable": (".sensor_rpc", "is_source_reachable"),
     "DetectionEventMessage": (".camera_wire", "DetectionEventMessage"),

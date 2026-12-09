@@ -35,6 +35,13 @@ export interface SensorDeviceState {
   primary: boolean;
 }
 
+/** @internal */
+export interface SensorUse {
+  used: boolean;
+  run: string;
+  seq: number;
+}
+
 export interface SensorSourcePatch {
   sourceState?: SensorSourceState;
   address?: string;

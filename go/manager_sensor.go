@@ -54,6 +54,8 @@ type SensorManager struct {
 
 	unsent map[string]map[string]bool
 
+	uses map[string]*sensorUse
+
 	unsubGlobal    func()
 	unsubReconnect func()
 }
@@ -71,6 +73,7 @@ func newSensorManager(client *rpc.Client, storageCtrl *StorageController, plugin
 		external:      make(map[string]Sensor),
 		consumed:      make(map[string]*sensorProxy),
 		unsent:        make(map[string]map[string]bool),
+		uses:          make(map[string]*sensorUse),
 	}
 }
 
@@ -214,7 +217,9 @@ func (m *SensorManager) trackCameraSensor(s Sensor) error {
 	}
 	m.mu.Lock()
 	m.external[s.GetID()] = s
+	use := m.uses[s.GetID()]
 	m.mu.Unlock()
+	applyUse(s, use)
 	return nil
 }
 
@@ -222,6 +227,7 @@ func (m *SensorManager) untrackCameraSensor(sensorID string) {
 	m.mu.Lock()
 	delete(m.external, sensorID)
 	delete(m.unsent, sensorID)
+	delete(m.uses, sensorID)
 	m.mu.Unlock()
 }
 
@@ -496,7 +502,9 @@ func (m *SensorManager) bind(s Sensor, recordID string) error {
 		}
 		_ = rpcCleanup()
 	}
+	use := m.uses[s.GetID()]
 	m.mu.Unlock()
+	applyUse(s, use)
 
 	setActiveWithLifecycle(s, true)
 
@@ -514,6 +522,7 @@ func (m *SensorManager) unbind(sensorID string) Sensor {
 	delete(m.cleanups, sensorID)
 	delete(m.owned, sensorID)
 	delete(m.unsent, sensorID)
+	delete(m.uses, sensorID)
 	m.mu.Unlock()
 
 	if cleanup != nil {
@@ -720,6 +729,7 @@ func (m *SensorManager) syncSensors() []*sensorProxy {
 		switch {
 		case own != nil:
 			syncAssignedCameras(own, data.AssignedCameraIDs)
+			applyUse(own, data.Use)
 		case !m.isConsumable(&data):
 			// a sensor missing from the list stays, the registry may not have loaded it yet
 			if held != nil && !data.Exposed {
@@ -1050,6 +1060,34 @@ func (m *SensorManager) handleGlobalSensorEvent(msg sensorRegistryEventMessage) 
 				si.setAssignedCameras(next)
 			}
 		}
+
+	case "sensor:use:changed":
+		encoded, err := rpc.Encode(msg.Data)
+		if err != nil {
+			return
+		}
+		var changed sensorUseChangedData
+		if !decodeMsgpack(m.logger, encoded, &changed, "sensorUseChangedData") || changed.PluginID != m.info.ID {
+			return
+		}
+
+		m.mu.Lock()
+		m.uses[changed.SensorID] = &changed.Use
+		target := m.owned[changed.SensorID]
+		if target == nil {
+			target = m.external[changed.SensorID]
+		}
+		m.mu.Unlock()
+		applyUse(target, &changed.Use)
+	}
+}
+
+func applyUse(target Sensor, use *sensorUse) {
+	if target == nil || use == nil {
+		return
+	}
+	if si, ok := target.(sensorInternalInit); ok {
+		si.setUse(use)
 	}
 }
 

@@ -3,7 +3,7 @@ import { isEqual } from '../internal/shared-utils.js';
 import { WriteLane } from '../internal/write-lane.js';
 import { Subject } from '../observable/index.js';
 
-import type { CapabilityUpdateFn, PropertyUpdateFn, SensorDeviceState, SensorJSON, SensorMembership, SourceUpdateFn } from '../internal/sensor-rpc.js';
+import type { CapabilityUpdateFn, PropertyUpdateFn, SensorDeviceState, SensorJSON, SensorMembership, SensorUse, SourceUpdateFn } from '../internal/sensor-rpc.js';
 import type { Observable } from '../observable/index.js';
 import type { DeviceStorage, JsonSchema } from '../storage/index.js';
 import type { AccessProperty } from './access.js';
@@ -18,13 +18,13 @@ import type { ChimeCapability, ChimeProperty } from './chime.js';
 import type { ClassifierProperty } from './classifier.js';
 import type { ColdProperty } from './cold.js';
 import type { ContactProperty } from './contact.js';
+import type { CoverCapability, CoverProperty } from './cover.js';
 import type { Detection } from './detection.js';
 import type { DeviceInfo, SensorDevice, SetDeviceInfoOptions } from './device.js';
-import type { CoverCapability, CoverProperty } from './cover.js';
 import type { DisplayCapability, DisplayProperty } from './display.js';
 import type { DoorbellProperty } from './doorbell.js';
-import type { FanCapability, FanProperty } from './fan.js';
 import type { FaceProperty } from './face.js';
+import type { FanCapability, FanProperty } from './fan.js';
 import type { GarageProperty } from './garage.js';
 import type { GasProperty } from './gas.js';
 import type { GlassBreakProperty } from './glassBreak.js';
@@ -422,6 +422,7 @@ export abstract class Sensor<TProperties extends object, TStorage extends object
   private _sourceUpdateFn?: SourceUpdateFn;
   private _assignedCameraIds: string[] = [];
   private _assignmentLocked = false;
+  private _use?: SensorUse;
   private _pluginId?: string;
   private _propertiesStore: TProperties;
   private _registered = false;
@@ -438,6 +439,8 @@ export abstract class Sensor<TProperties extends object, TStorage extends object
   private _active = false;
   readonly #assignmentChangedSubject = new Subject<readonly string[]>();
   readonly onAssignmentChanged: Observable<readonly string[]> = this.#assignmentChangedSubject.asObservable();
+  readonly #useChangedSubject = new Subject<boolean>();
+  readonly onUseChanged: Observable<boolean> = this.#useChangedSubject.asObservable();
   readonly #connectedChangedSubject = new Subject<boolean>();
   readonly onConnectedChanged: Observable<boolean> = this.#connectedChangedSubject.asObservable();
   readonly #sourceStateChangedSubject = new Subject<SensorSourceState | undefined>();
@@ -511,6 +514,11 @@ export abstract class Sensor<TProperties extends object, TStorage extends object
   /** Whether the sensor is assigned to at least one camera. */
   get isAssigned(): boolean {
     return this._assignedCameraIds.length > 0;
+  }
+
+  /** Whether a camera uses the sensor for its type, `true` on camera.ui versions that don't report it. */
+  get isUsed(): boolean {
+    return this._use?.used ?? true;
   }
 
   get connected(): boolean {
@@ -779,6 +787,14 @@ export abstract class Sensor<TProperties extends object, TStorage extends object
   }
 
   /** @internal */
+  _setUse(use: SensorUse): void {
+    if (this._use?.run === use.run && this._use.seq >= use.seq) return;
+    const changed = use.used !== this.isUsed;
+    this._use = use;
+    if (changed) this.#useChangedSubject.next(use.used);
+  }
+
+  /** @internal */
   _setPluginId(pluginId: string): void {
     this._pluginId = pluginId;
   }
@@ -843,9 +859,11 @@ export abstract class Sensor<TProperties extends object, TStorage extends object
     this._storage = undefined;
     this._registered = false;
     this._assignedCameraIds = [];
+    this._use = undefined;
     this.#propertyChangedSubject.complete();
     this.#capabilitiesChangedSubject.complete();
     this.#assignmentChangedSubject.complete();
+    this.#useChangedSubject.complete();
     this.#connectedChangedSubject.complete();
     this.#sourceStateChangedSubject.complete();
     this.#deviceInfoChangedSubject.complete();

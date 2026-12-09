@@ -159,6 +159,12 @@ class SensorDeviceState(TypedDict):
     primary: bool
 
 
+class SensorUse(TypedDict):
+    used: bool
+    run: str
+    seq: int
+
+
 class SensorSourcePatch(TypedDict):
     sourceState: NotRequired[SensorSourceState]
     address: NotRequired[str]

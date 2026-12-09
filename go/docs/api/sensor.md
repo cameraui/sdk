@@ -860,6 +860,13 @@ Example:
 
 IsAssigned reports whether the sensor is assigned to at least one camera.
 
+<a name="BaseSensor.IsUsed"></a>
+### func \(\*BaseSensor\) IsUsed
+
+	func (s *BaseSensor) IsUsed() bool
+
+IsUsed reports whether a camera uses the sensor for its type, true on camera.ui versions that don't report it.
+
 <a name="BaseSensor.OnAssignmentChanged"></a>
 ### func \(\*BaseSensor\) OnAssignmentChanged
 
@@ -908,6 +915,13 @@ OnPropertySpecsChanged fires with the property specs whenever the plugin changes
 	func (s *BaseSensor) OnSourceStateChanged(callback func(SensorSourceState)) *Disposable
 
 OnSourceStateChanged fires when the source state changes.
+
+<a name="BaseSensor.OnUseChanged"></a>
+### func \(\*BaseSensor\) OnUseChanged
+
+	func (s *BaseSensor) OnUseChanged(callback func(bool)) *Disposable
+
+OnUseChanged fires with whether a camera uses the sensor whenever that changes.
 
 <a name="BaseSensor.Primary"></a>
 ### func \(\*BaseSensor\) Primary
