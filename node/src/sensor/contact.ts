@@ -1,3 +1,4 @@
+import { Severity } from '../plugin/notifier.js';
 import { SensorType } from './base.js';
 import { BinarySensor, defineBinarySensor } from './binary.js';
 
@@ -69,8 +70,14 @@ export class ContactSensor<TStorage extends object = Record<string, any>> extend
 }
 
 /** Registry metadata for {@link ContactSensor}. */
-export const contactMeta = defineBinarySensor(SensorType.Contact, 'contact', 'opening', {
-  door: ContactKind.Door,
-  garage_door: ContactKind.GarageDoor,
-  window: ContactKind.Window,
-});
+export const contactMeta = defineBinarySensor(
+  SensorType.Contact,
+  'contact',
+  'opening',
+  {
+    door: ContactKind.Door,
+    garage_door: ContactKind.GarageDoor,
+    window: ContactKind.Window,
+  },
+  { severity: Severity.Info, defaultOn: false },
+);

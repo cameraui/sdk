@@ -1,3 +1,4 @@
+import { Severity } from '../plugin/notifier.js';
 import { SensorType } from './base.js';
 import { BinarySensor, defineBinarySensor } from './binary.js';
 
@@ -34,4 +35,4 @@ export class OccupancySensor<TStorage extends object = Record<string, any>> exte
 }
 
 /** Registry metadata for {@link OccupancySensor}. */
-export const occupancyMeta = defineBinarySensor(SensorType.Occupancy, 'occupancy', 'occupancy');
+export const occupancyMeta = defineBinarySensor(SensorType.Occupancy, 'occupancy', 'occupancy', undefined, { severity: Severity.Info, defaultOn: false });

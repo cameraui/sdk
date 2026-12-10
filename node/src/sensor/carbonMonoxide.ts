@@ -1,3 +1,4 @@
+import { Severity } from '../plugin/notifier.js';
 import { SensorType } from './base.js';
 import { BinarySensor, defineBinarySensor } from './binary.js';
 
@@ -34,4 +35,7 @@ export class CarbonMonoxideSensor<TStorage extends object = Record<string, any>>
 }
 
 /** Registry metadata for {@link CarbonMonoxideSensor}. */
-export const carbonMonoxideMeta = defineBinarySensor(SensorType.CarbonMonoxide, 'carbonMonoxide', 'carbon_monoxide');
+export const carbonMonoxideMeta = defineBinarySensor(SensorType.CarbonMonoxide, 'carbonMonoxide', 'carbon_monoxide', undefined, {
+  severity: Severity.Critical,
+  defaultOn: true,
+});

@@ -1,3 +1,4 @@
+import { Severity } from '../plugin/notifier.js';
 import { Sensor, SensorType, SensorCategory } from './base.js';
 import { defineSensor, SensorDomain } from './meta.js';
 
@@ -157,5 +158,12 @@ export const accessMeta = defineSensor({
     domain: SensorDomain.Event,
     stateProperty: AccessProperty.Result,
     commandProperty: AccessProperty.Result,
+  },
+  notify: {
+    states: [
+      { property: AccessProperty.Result, value: AccessResult.Granted, state: 'granted', severity: Severity.Info },
+      { property: AccessProperty.Result, value: AccessResult.Denied, state: 'denied', severity: Severity.Warn },
+    ],
+    defaultOn: false,
   },
 });

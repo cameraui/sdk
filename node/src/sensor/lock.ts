@@ -1,3 +1,4 @@
+import { Severity } from '../plugin/notifier.js';
 import { Sensor, SensorCategory, SensorType } from './base.js';
 import { defineSensor, SensorDomain } from './meta.js';
 
@@ -146,5 +147,13 @@ export const lockMeta = defineSensor({
     stateProperty: LockProperty.CurrentState,
     commandProperty: LockProperty.TargetState,
     states: { locked: LockState.Secured, unlocked: LockState.Unsecured, jammed: LockState.Jammed },
+  },
+  notify: {
+    states: [
+      { property: LockProperty.CurrentState, value: LockState.Secured, state: 'locked', severity: Severity.Info },
+      { property: LockProperty.CurrentState, value: LockState.Unsecured, state: 'unlocked', severity: Severity.Info },
+      { property: LockProperty.CurrentState, value: LockState.Jammed, state: 'jammed', severity: Severity.Warn },
+    ],
+    defaultOn: true,
   },
 });

@@ -1,3 +1,4 @@
+import { Severity } from '../plugin/notifier.js';
 import { SensorType } from './base.js';
 import { BinarySensor, defineBinarySensor } from './binary.js';
 
@@ -34,4 +35,4 @@ export class LeakSensor<TStorage extends object = Record<string, any>> extends B
 }
 
 /** Registry metadata for {@link LeakSensor}. */
-export const leakMeta = defineBinarySensor(SensorType.Leak, 'leak', 'moisture');
+export const leakMeta = defineBinarySensor(SensorType.Leak, 'leak', 'moisture', undefined, { severity: Severity.Critical, defaultOn: true });

@@ -1,3 +1,4 @@
+import { Severity } from '../plugin/notifier.js';
 import { SensorType, SensorCategory } from './base.js';
 import { BinarySensor } from './binary.js';
 import { defineSensor, SensorDomain } from './meta.js';
@@ -83,4 +84,5 @@ export const presenceMeta = defineSensor({
     commandProperty: PresenceProperty.Detected,
     deviceClass: 'presence',
   },
+  notify: { states: [{ property: PresenceProperty.Detected, value: true, state: 'presence', severity: Severity.Info }], defaultOn: false },
 });

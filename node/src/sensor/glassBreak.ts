@@ -1,3 +1,4 @@
+import { Severity } from '../plugin/notifier.js';
 import { SensorType } from './base.js';
 import { BinarySensor, defineBinarySensor } from './binary.js';
 
@@ -34,4 +35,4 @@ export class GlassBreakSensor<TStorage extends object = Record<string, any>> ext
 }
 
 /** Registry metadata for {@link GlassBreakSensor}. */
-export const glassBreakMeta = defineBinarySensor(SensorType.GlassBreak, 'glassBreak', 'safety');
+export const glassBreakMeta = defineBinarySensor(SensorType.GlassBreak, 'glassBreak', 'safety', undefined, { severity: Severity.Critical, defaultOn: false });

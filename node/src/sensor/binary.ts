@@ -1,6 +1,7 @@
 import { Sensor, SensorCategory } from './base.js';
 import { defineSensor, SensorDomain } from './meta.js';
 
+import type { Severity } from '../plugin/notifier.js';
 import type { SensorOptions, SensorType } from './base.js';
 
 /** Property values every binary sensor carries. */
@@ -59,11 +60,18 @@ export abstract class BinarySensor<TProperties extends BinarySensorProperties = 
  * kinds the type gets a `kind` property, and a sensor that sets one replaces the device
  * class with it.
  *
+ * @param notify - The notification a sensor of the type sends when it starts to detect. Without
+ * it the type sends none of its own.
+ *
+ * @param notify.severity - How urgent the notification is.
+ *
+ * @param notify.defaultOn - Whether an account gets the notifications until it turns them off.
+ *
  * @returns The metadata, with `type` and `assignmentKey` preserved as literal types.
  *
  * @example
  * ```ts
- * export const smokeMeta = defineBinarySensor(SensorType.Smoke, 'smoke', 'smoke');
+ * export const smokeMeta = defineBinarySensor(SensorType.Smoke, 'smoke', 'smoke', undefined, { severity: Severity.Critical, defaultOn: true });
  * ```
  */
 export function defineBinarySensor<const T extends SensorType, const K extends string>(
@@ -71,6 +79,7 @@ export function defineBinarySensor<const T extends SensorType, const K extends s
   assignmentKey: K,
   deviceClass: string,
   kinds?: Readonly<Record<string, string>>,
+  notify?: { severity: Severity; defaultOn: boolean },
 ) {
   return defineSensor({
     type,
@@ -92,5 +101,6 @@ export function defineBinarySensor<const T extends SensorType, const K extends s
       deviceClass,
       ...(kinds && { deviceClassProperty: 'kind' }),
     },
+    ...(notify && { notify: { states: [{ property: 'detected', value: true, state: type, severity: notify.severity }], defaultOn: notify.defaultOn } }),
   });
 }

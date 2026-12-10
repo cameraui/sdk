@@ -1,3 +1,4 @@
+import type { Severity } from '../plugin/notifier.js';
 import type { SensorCategory, SensorType } from './base.js';
 
 /** Condition under which a sensor arms an automation cascade. */
@@ -8,6 +9,29 @@ export interface SensorCascadeTrigger {
   readonly values: readonly unknown[];
   /** Whether the value must hold, instead of firing once. */
   readonly sustained: boolean;
+}
+
+/** A sensor state the host announces with a notification of its own. */
+export interface SensorNotifyState {
+  /** Property whose change to {@link SensorNotifyState.value} sends the notification. */
+  readonly property: string;
+  /** Value of the property that sends the notification. */
+  readonly value: unknown;
+  /** Name of the state, the host words the notification by it. */
+  readonly state: string;
+  /** How urgent the notification is. */
+  readonly severity: Severity;
+}
+
+/**
+ * States of a sensor type worth a notification without a camera, like a smoke alarm or a
+ * jammed lock. Each account picks the sensors it wants to hear from.
+ */
+export interface SensorNotify {
+  /** States that send a notification. */
+  readonly states: readonly SensorNotifyState[];
+  /** Whether an account gets the notifications until it turns them off. */
+  readonly defaultOn: boolean;
 }
 
 /** Initial property values and capabilities for a user-created virtual sensor. */
@@ -365,6 +389,8 @@ export interface SensorMeta {
   readonly virtual?: SensorVirtualDefaults;
   /** Transport-independent meaning, or `null` when the type has none. */
   readonly semantics?: SensorSemantics | null;
+  /** States that send a notification of their own. */
+  readonly notify?: SensorNotify;
 }
 
 /**

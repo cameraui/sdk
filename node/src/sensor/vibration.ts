@@ -1,3 +1,4 @@
+import { Severity } from '../plugin/notifier.js';
 import { SensorType } from './base.js';
 import { BinarySensor, defineBinarySensor } from './binary.js';
 
@@ -34,4 +35,4 @@ export class VibrationSensor<TStorage extends object = Record<string, any>> exte
 }
 
 /** Registry metadata for {@link VibrationSensor}. */
-export const vibrationMeta = defineBinarySensor(SensorType.Vibration, 'vibration', 'vibration');
+export const vibrationMeta = defineBinarySensor(SensorType.Vibration, 'vibration', 'vibration', undefined, { severity: Severity.Info, defaultOn: false });

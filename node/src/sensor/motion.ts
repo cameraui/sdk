@@ -1,3 +1,4 @@
+import { Severity } from '../plugin/notifier.js';
 import { Sensor, SensorType, SensorCategory } from './base.js';
 import { defineSensor } from './meta.js';
 
@@ -157,4 +158,5 @@ export const motionMeta = defineSensor({
     [MotionProperty.LastTriggered]: { type: 'number', internal: true },
   },
   semantics: null,
+  notify: { states: [{ property: MotionProperty.Detected, value: true, state: 'motion', severity: Severity.Info }], defaultOn: false },
 });

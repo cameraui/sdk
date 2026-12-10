@@ -1,3 +1,4 @@
+import { Severity } from '../plugin/notifier.js';
 import { Sensor, SensorCategory, SensorType } from './base.js';
 import { defineSensor, SensorDomain } from './meta.js';
 
@@ -162,5 +163,9 @@ export const securitySystemMeta = defineSensor({
       disarmed: SecuritySystemState.Disarmed,
       triggered: SecuritySystemState.AlarmTriggered,
     },
+  },
+  notify: {
+    states: [{ property: SecuritySystemProperty.CurrentState, value: SecuritySystemState.AlarmTriggered, state: 'alarm', severity: Severity.Critical }],
+    defaultOn: true,
   },
 });

@@ -1,3 +1,4 @@
+import { Severity } from '../plugin/notifier.js';
 import { Sensor, SensorType, SensorCategory } from './base.js';
 import { defineSensor, SensorDomain } from './meta.js';
 
@@ -111,4 +112,5 @@ export const doorbellMeta = defineSensor({
     commandProperty: DoorbellProperty.Ring,
     icon: 'mdi:doorbell',
   },
+  notify: { states: [{ property: DoorbellProperty.Ring, value: true, state: 'ring', severity: Severity.Critical }], defaultOn: true },
 });

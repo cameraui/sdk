@@ -1,3 +1,4 @@
+import { Severity } from '../plugin/notifier.js';
 import { SensorType } from './base.js';
 import { BinarySensor, defineBinarySensor } from './binary.js';
 
@@ -34,4 +35,4 @@ export class ColdSensor<TStorage extends object = Record<string, any>> extends B
 }
 
 /** Registry metadata for {@link ColdSensor}. */
-export const coldMeta = defineBinarySensor(SensorType.Cold, 'cold', 'cold');
+export const coldMeta = defineBinarySensor(SensorType.Cold, 'cold', 'cold', undefined, { severity: Severity.Info, defaultOn: false });

@@ -1,3 +1,4 @@
+import { Severity } from '../plugin/notifier.js';
 import { SensorType } from './base.js';
 import { BinarySensor, defineBinarySensor } from './binary.js';
 
@@ -34,4 +35,4 @@ export class TamperSensor<TStorage extends object = Record<string, any>> extends
 }
 
 /** Registry metadata for {@link TamperSensor}. */
-export const tamperMeta = defineBinarySensor(SensorType.Tamper, 'tamper', 'tamper');
+export const tamperMeta = defineBinarySensor(SensorType.Tamper, 'tamper', 'tamper', undefined, { severity: Severity.Info, defaultOn: false });

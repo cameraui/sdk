@@ -1,3 +1,4 @@
+import { Severity } from '../plugin/notifier.js';
 import { Sensor, SensorCategory, SensorType } from './base.js';
 import { defineSensor, SensorDomain } from './meta.js';
 
@@ -187,5 +188,12 @@ export const garageMeta = defineSensor({
       closing: GarageState.Closing,
       stopped: GarageState.Stopped,
     },
+  },
+  notify: {
+    states: [
+      { property: GarageProperty.CurrentState, value: GarageState.Open, state: 'open', severity: Severity.Info },
+      { property: GarageProperty.ObstructionDetected, value: true, state: 'obstruction', severity: Severity.Warn },
+    ],
+    defaultOn: false,
   },
 });
