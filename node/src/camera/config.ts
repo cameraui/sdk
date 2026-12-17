@@ -48,9 +48,9 @@ export interface CameraInput {
   videoCodec?: VideoCodec;
   /** Probed audio codecs of this source (camera to client, deduplicated, in track order). Filled by the server once the stream has been probed; absent until then. */
   audioCodecs?: AudioCodec[];
-  /** True when the probed source sends audio, also in a codec that is not an `AudioCodec`. Absent until the stream has been probed, and for a source without audio. */
+  /** True when the probed source sends audio, also in a codec that is not an `AudioCodec`. Absent with `videoCodec` set means no audio, without it not probed yet. */
   hasAudio?: boolean;
-  /** Probed talkback audio codec (client to camera). Present only when the probed source has a backchannel. */
+  /** Probed talkback audio codec (client to camera). Present only when the probed source has a backchannel: absent with `videoCodec` set means none. */
   backchannelAudioCodec?: AudioCodec;
   /** Child source ID (for snapshot fallback). */
   childSourceId?: string;
