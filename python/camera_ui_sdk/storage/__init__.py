@@ -233,6 +233,9 @@ class JsonEnumSchema(TypedDict, total=False):
     enumLabels: dict[str, str]
     """Display labels per enum value; values without a label show the raw value."""
 
+    enumDescriptions: dict[str, str]
+    """Description per enum value, shown after ``description`` while that value is selected (single selection only)."""
+
     multiple: bool
     """Allow multiple selection."""
 
@@ -342,6 +345,8 @@ class JsonSchemaEnum(JsonBaseSchema[str | list[str]], total=False):
 
     enumLabels: dict[str, str]
 
+    enumDescriptions: dict[str, str]
+
     multiple: bool
 
     minItems: int
@@ -355,6 +360,8 @@ class JsonSchemaEnumWithoutCallbacks(JsonBaseSchemaWithoutCallbacks[str | list[s
     enum: Required[list[str]]
 
     enumLabels: dict[str, str]
+
+    enumDescriptions: dict[str, str]
 
     multiple: bool
 

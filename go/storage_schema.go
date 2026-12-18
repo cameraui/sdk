@@ -197,6 +197,8 @@ type JsonSchema struct {
 	Enum []string `json:"enum,omitempty" msgpack:"enum,omitempty"`
 	// EnumLabels maps enum values to display labels; unmapped values show raw.
 	EnumLabels map[string]string `json:"enumLabels,omitempty" msgpack:"enumLabels,omitempty"`
+	// EnumDescriptions maps enum values to a description shown after Description while that value is selected (single selection only).
+	EnumDescriptions map[string]string `json:"enumDescriptions,omitempty" msgpack:"enumDescriptions,omitempty"`
 	// Multiple allows selecting more than one enum value.
 	Multiple bool `json:"multiple,omitempty" msgpack:"multiple,omitempty"`
 	// MinItems is the minimum number of entries (array) or selections (multi-enum).
@@ -279,6 +281,9 @@ func (s *JsonSchema) ToMap() map[string]any {
 	}
 	if len(s.EnumLabels) > 0 {
 		m["enumLabels"] = s.EnumLabels
+	}
+	if len(s.EnumDescriptions) > 0 {
+		m["enumDescriptions"] = s.EnumDescriptions
 	}
 	if s.Multiple {
 		m["multiple"] = true

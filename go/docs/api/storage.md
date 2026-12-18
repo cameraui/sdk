@@ -231,6 +231,8 @@ One struct covers every schema variant, with Type as the discriminator. Only the
 	    Enum []string `json:"enum,omitempty" msgpack:"enum,omitempty"`
 	    // EnumLabels maps enum values to display labels; unmapped values show raw.
 	    EnumLabels map[string]string `json:"enumLabels,omitempty" msgpack:"enumLabels,omitempty"`
+	    // EnumDescriptions maps enum values to a description shown after Description while that value is selected (single selection only).
+	    EnumDescriptions map[string]string `json:"enumDescriptions,omitempty" msgpack:"enumDescriptions,omitempty"`
 	    // Multiple allows selecting more than one enum value.
 	    Multiple bool `json:"multiple,omitempty" msgpack:"multiple,omitempty"`
 	    // MinItems is the minimum number of entries (array) or selections (multi-enum).

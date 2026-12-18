@@ -151,6 +151,8 @@ export interface JsonEnumSchema {
   enum: string[];
   /** Display labels per enum value; values without a label show the raw value. */
   enumLabels?: Record<string, string>;
+  /** Description per enum value, shown after `description` while that value is selected (single selection only). */
+  enumDescriptions?: Record<string, string>;
   /** Allow multiple selection. */
   multiple?: boolean;
   /** Minimum number of selected values (multiple only). */
