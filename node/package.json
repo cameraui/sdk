@@ -32,7 +32,7 @@
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^16.1.0",
     "@rollup/plugin-typescript": "^12.4.0",
-    "@stylistic/eslint-plugin": "5.10.0",
+    "@stylistic/eslint-plugin": "6.1.0",
     "@types/multicast-dns": "^7.2.4",
     "@types/node": "26.6.12",
     "@typescript-eslint/parser": "^8.75.0",
