@@ -34,6 +34,7 @@ from .streaming import (
     RTSPUrlOptions,
     SnapshotUrlOptions,
     StreamUrls,
+    VideoBitrate,
 )
 
 
@@ -97,6 +98,15 @@ class CameraSource(Protocol):
 
         Returns:
             Status string: 'connected', 'connecting', 'error', or 'idle'.
+        """
+        ...
+
+    async def getVideoBitrate(self) -> VideoBitrate:
+        """
+        Get the video bitrate the source sends while it streams, otherwise the one last measured.
+
+        Returns:
+            The bitrates in bits per second, each 0 while it was never measured.
         """
         ...
 

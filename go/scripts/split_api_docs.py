@@ -170,6 +170,7 @@ BUCKETS: dict[str, str] = {
     "BuildSnapshotUrl": "camera",
     "ProbeStream": "camera",
     "VideoStreamInfo": "camera",
+    "VideoBitrate": "camera",
     "AudioStreamInfo": "camera",
     "VideoFrameData": "camera",
     "FrameFormat": "camera",

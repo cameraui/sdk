@@ -678,6 +678,13 @@ GenerateSnapshotUrl generates a snapshot URL for this source with the given opti
 
 GetStreamStatus returns the current stream connection status \(e.g. "connected", "connecting", "error", "idle"\).
 
+<a name="CameraDeviceSource.GetVideoBitrate"></a>
+### func \(\*CameraDeviceSource\) GetVideoBitrate
+
+	func (s *CameraDeviceSource) GetVideoBitrate() (VideoBitrate, error)
+
+GetVideoBitrate returns the video bitrate the source sends while it streams, otherwise the one last measured, each field 0 while it was never measured.
+
 <a name="CameraDeviceSource.HotMode"></a>
 ### func \(\*CameraDeviceSource\) HotMode
 
@@ -1803,6 +1810,22 @@ TimeWindow is a daily time window, given in the timezone it was configured in.
 	    To  string `msgpack:"to" json:"to"`
 	    // Timezone is the IANA timezone the times are read in, e.g. "Europe/Berlin".
 	    Timezone string `msgpack:"timezone" json:"timezone"`
+	}
+
+<a name="VideoBitrate"></a>
+## type VideoBitrate
+
+VideoBitrate is the video bitrate a source sends, each in bits per second, from the 5\-second windows of its last 30 seconds.
+
+	type VideoBitrate struct {
+	    // Bitrate is the bitrate of the last 5 seconds.
+	    Bitrate int64 `msgpack:"bitrate" json:"bitrate"`
+	    // MinBitrate is the lowest bitrate of a 5-second window in the last 30 seconds.
+	    MinBitrate int64 `msgpack:"minBitrate" json:"minBitrate"`
+	    // MaxBitrate is the highest bitrate of a 5-second window in the last 30 seconds.
+	    MaxBitrate int64 `msgpack:"maxBitrate" json:"maxBitrate"`
+	    // AvgBitrate is the average bitrate of the last 30 seconds.
+	    AvgBitrate int64 `msgpack:"avgBitrate" json:"avgBitrate"`
 	}
 
 <a name="VideoCodec"></a>

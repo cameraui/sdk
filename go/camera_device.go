@@ -1227,6 +1227,27 @@ func (s *CameraDeviceSource) GetStreamStatus() (string, error) {
 	return "idle", nil
 }
 
+// GetVideoBitrate returns the video bitrate the source sends while it streams, otherwise the
+// one last measured, each field 0 while it was never measured.
+func (s *CameraDeviceSource) GetVideoBitrate() (VideoBitrate, error) {
+	ctx := context.Background()
+	result, err := s.device.controllerProxy.Invoke(ctx, "getVideoBitrate", s.input.ID)
+	if err != nil {
+		return VideoBitrate{}, err
+	}
+
+	encoded, err := rpc.Encode(result)
+	if err != nil {
+		return VideoBitrate{}, err
+	}
+
+	var bitrate VideoBitrate
+	if err := rpc.Decode(encoded, &bitrate); err != nil {
+		return VideoBitrate{}, err
+	}
+	return bitrate, nil
+}
+
 // GenerateRTSPUrl generates an RTSP URL for this source with the given options.
 func (s *CameraDeviceSource) GenerateRTSPUrl(options *RTSPUrlOptions) (string, error) {
 	return BuildTargetUrl(s.Urls().RTSP.Base, options)

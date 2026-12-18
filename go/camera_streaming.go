@@ -137,6 +137,19 @@ type ProbeStream struct {
 	Video []VideoStreamInfo `msgpack:"video,omitempty" json:"video,omitempty"`
 }
 
+// VideoBitrate is the video bitrate a source sends, each in bits per second, from the
+// 5-second windows of its last 30 seconds.
+type VideoBitrate struct {
+	// Bitrate is the bitrate of the last 5 seconds.
+	Bitrate int64 `msgpack:"bitrate" json:"bitrate"`
+	// MinBitrate is the lowest bitrate of a 5-second window in the last 30 seconds.
+	MinBitrate int64 `msgpack:"minBitrate" json:"minBitrate"`
+	// MaxBitrate is the highest bitrate of a 5-second window in the last 30 seconds.
+	MaxBitrate int64 `msgpack:"maxBitrate" json:"maxBitrate"`
+	// AvgBitrate is the average bitrate of the last 30 seconds.
+	AvgBitrate int64 `msgpack:"avgBitrate" json:"avgBitrate"`
+}
+
 // VideoStreamInfo is video stream information from a probe.
 type VideoStreamInfo struct {
 	// Codec is the video codec.

@@ -11,7 +11,7 @@ import type { DetectionEvent } from './events.js';
 import type { CameraExportSettings } from './export.js';
 import type { CameraFrameWorkerSettings, SnapshotSettings } from './frames.js';
 import type { CameraPrivacy } from './privacy.js';
-import type { Fmp4Session, ProbeConfig, ProbeStream, RTSPUrlOptions, RtpSession, SnapshotUrlOptions } from './streaming.js';
+import type { Fmp4Session, ProbeConfig, ProbeStream, RTSPUrlOptions, RtpSession, SnapshotUrlOptions, VideoBitrate } from './streaming.js';
 
 /** Camera source with snapshot and probe capabilities. */
 export interface CameraSource extends CameraInput {
@@ -41,6 +41,13 @@ export interface CameraSource extends CameraInput {
    * @returns Status string: 'connected', 'connecting', 'error', or 'idle'
    */
   getStreamStatus(): Promise<string>;
+
+  /**
+   * Get the video bitrate the source sends while it streams, otherwise the one last measured.
+   *
+   * @returns The bitrates in bits per second, each 0 while it was never measured
+   */
+  getVideoBitrate(): Promise<VideoBitrate>;
 
   /**
    * Generate Snapshot URL with specified options.

@@ -147,6 +147,18 @@ export interface ProbeStream {
   video: VideoStreamInfo[];
 }
 
+/** Video bitrate a source sends, each in bits per second, from the 5-second windows of its last 30 seconds. */
+export interface VideoBitrate {
+  /** Bitrate of the last 5 seconds. */
+  bitrate: number;
+  /** Lowest bitrate of a 5-second window in the last 30 seconds. */
+  minBitrate: number;
+  /** Highest bitrate of a 5-second window in the last 30 seconds. */
+  maxBitrate: number;
+  /** Average bitrate of the last 30 seconds. */
+  avgBitrate: number;
+}
+
 /** Options for generating RTSP URLs. */
 export interface RTSPUrlOptions {
   /** Include video track. */
@@ -359,7 +371,10 @@ export interface Fmp4SessionOptions {
     height?: number;
     /** Maximum video bitrate in bits per second. */
     bitrate?: number;
-    /** Transcode to H.264 even when the camera already sends a supported codec, so size, frame rate and bitrate apply. */
+    /**
+     * Transcode even when the camera already sends a supported codec, so size, frame rate and bitrate apply.
+     * The output is H.264, or HEVC when `supportedVideoCodecs` lists HEVC but not H.264.
+     */
     transcode?: boolean;
     /** Additional encoder options. */
     encoderOptions?: Record<string, string | number | boolean | undefined | null>;

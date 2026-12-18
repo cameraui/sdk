@@ -106,6 +106,7 @@ from .streaming import (
     RTSPUrlOptions,
     SnapshotUrlOptions,
     StreamUrls,
+    VideoBitrate,
     VideoCodecProperties,
     VideoStreamInfo,
 )
@@ -145,6 +146,7 @@ __all__ = [
     "AudioStreamInfo",
     "VideoStreamInfo",
     "ProbeStream",
+    "VideoBitrate",
     "RTSPUrlOptions",
     "SnapshotUrlOptions",
     # Detection Events

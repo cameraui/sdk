@@ -152,6 +152,19 @@ class ProbeStream(TypedDict):
     """Available video tracks."""
 
 
+class VideoBitrate(TypedDict):
+    """Video bitrate a source sends, each in bits per second, from the 5-second windows of its last 30 seconds."""
+
+    bitrate: int
+    """Bitrate of the last 5 seconds."""
+    minBitrate: int
+    """Lowest bitrate of a 5-second window in the last 30 seconds."""
+    maxBitrate: int
+    """Highest bitrate of a 5-second window in the last 30 seconds."""
+    avgBitrate: int
+    """Average bitrate of the last 30 seconds."""
+
+
 class RTSPUrlOptions(TypedDict, total=False):
     """Options for generating RTSP URLs."""
 
