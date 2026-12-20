@@ -1,9 +1,18 @@
 package sdk
 
 import (
+	"errors"
 	"os"
+	"sync"
 
 	rpc "github.com/cameraui/rpc/go"
+)
+
+const maxChunkBytes = 1024 * 1024
+
+var (
+	errNotOffered   = errors.New("this file was not offered for download")
+	errInvalidChunk = errors.New("invalid chunk range")
 )
 
 type fileServeStat struct {
@@ -13,10 +22,12 @@ type fileServeStat struct {
 
 type fileServer struct {
 	cleanup rpc.CleanupFunc
+	mu      sync.Mutex
+	offered map[string]struct{}
 }
 
 func newFileServer(client *rpc.Client, pluginID string) (*fileServer, error) {
-	fs := &fileServer{}
+	fs := &fileServer{offered: map[string]struct{}{}}
 	ns := getPluginNamespaces(pluginID)
 
 	cleanup, err := client.RegisterHandler(ns.PluginFileServeRPC, fs)
@@ -28,6 +39,9 @@ func newFileServer(client *rpc.Client, pluginID string) (*fileServer, error) {
 }
 
 func (fs *fileServer) StatFile(filePath string) (fileServeStat, error) {
+	if !fs.isOffered(filePath) {
+		return fileServeStat{Exists: false, Size: 0}, nil
+	}
 	info, err := os.Stat(filePath)
 	if err != nil || info.IsDir() {
 		return fileServeStat{Exists: false, Size: 0}, nil
@@ -36,6 +50,12 @@ func (fs *fileServer) StatFile(filePath string) (fileServeStat, error) {
 }
 
 func (fs *fileServer) ReadFileChunk(filePath string, offset int64, length int64) ([]byte, error) {
+	if !fs.isOffered(filePath) {
+		return nil, errNotOffered
+	}
+	if offset < 0 || length < 0 || length > maxChunkBytes {
+		return nil, errInvalidChunk
+	}
 	f, err := os.Open(filePath)
 	if err != nil {
 		return nil, err
@@ -52,8 +72,32 @@ func (fs *fileServer) ReadFileChunk(filePath string, offset int64, length int64)
 }
 
 func (fs *fileServer) DeleteFile(filePath string) error {
+	fs.mu.Lock()
+	_, ok := fs.offered[filePath]
+	delete(fs.offered, filePath)
+	fs.mu.Unlock()
+	if !ok {
+		return errNotOffered
+	}
 	_ = os.Remove(filePath)
 	return nil
+}
+
+func (fs *fileServer) offer(paths ...string) {
+	fs.mu.Lock()
+	defer fs.mu.Unlock()
+	for _, path := range paths {
+		if path != "" {
+			fs.offered[path] = struct{}{}
+		}
+	}
+}
+
+func (fs *fileServer) isOffered(filePath string) bool {
+	fs.mu.Lock()
+	defer fs.mu.Unlock()
+	_, ok := fs.offered[filePath]
+	return ok
 }
 
 func (fs *fileServer) close() {

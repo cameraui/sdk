@@ -412,7 +412,6 @@ func (r *pluginRuntime) startPlugin(load *processLoadMessage) error {
 		return fmt.Errorf("failed to register pipe server: %w", err)
 	}
 	r.pipeSrv = pipes
-	downloadManager := newDownloadManager(client, pipes)
 
 	if os.Getenv("PLUGIN_REMOTE_MODE") != "" {
 		fs, err := newFileServer(client, pluginInfo.ID)
@@ -421,6 +420,7 @@ func (r *pluginRuntime) startPlugin(load *processLoadMessage) error {
 		}
 		r.fileSrv = fs
 	}
+	downloadManager := newDownloadManager(client, pipes, r.fileSrv)
 	notificationManager := newNotificationManager(client, &pluginInfo, logger)
 	r.storageController = newStorageController(client, r.persistence, &pluginInfo, logger)
 	r.sensorManager = newSensorManager(client, r.storageController, &pluginInfo, logger)

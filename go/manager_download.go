@@ -50,19 +50,24 @@ type PipeDownloadSource func(ctx context.Context, w io.Writer) error
 type DownloadManager struct {
 	proxy *rpc.Proxy
 	pipes *pipeServer
+	files *fileServer
 }
 
-func newDownloadManager(client *rpc.Client, pipes *pipeServer) *DownloadManager {
+func newDownloadManager(client *rpc.Client, pipes *pipeServer, files *fileServer) *DownloadManager {
 	ns := getDownloadManagerNamespaces()
 	return &DownloadManager{
 		proxy: client.CreateProxy(ns.DownloadManagerRPC),
 		pipes: pipes,
+		files: files,
 	}
 }
 
 // CreateDownload registers a file for HTTP download and returns a
 // token-based URL.
 func (dm *DownloadManager) CreateDownload(options CreateDownloadOptions) (DownloadToken, error) {
+	if dm.files != nil {
+		dm.files.offer(options.FilePath)
+	}
 	payload := createDownloadWire{CreateDownloadOptions: options, RemotePluginID: remotePluginID()}
 
 	ctx := context.Background()
@@ -83,6 +88,9 @@ func (dm *DownloadManager) CreateDownload(options CreateDownloadOptions) (Downlo
 // download. The file is tailed during writing; the marker file signals
 // completion.
 func (dm *DownloadManager) CreateStreamDownload(options *CreateStreamDownloadOptions) (DownloadToken, error) {
+	if dm.files != nil {
+		dm.files.offer(options.FilePath, options.MarkerPath)
+	}
 	payload := createStreamDownloadWire{CreateStreamDownloadOptions: *options, RemotePluginID: remotePluginID()}
 
 	ctx := context.Background()
