@@ -599,8 +599,9 @@ func (s *BaseSensor) HasCapability(cap string) bool {
 }
 
 // UpdateValue writes a property the way a consumer does: through the semantic
-// setter, after the writes queued before it. It returns the setter's error, or
-// an error when the device gave no answer within 10 seconds.
+// setter, after the writes queued before it. It returns the setter's error, an
+// error when the spec refuses the value (a property that is not writable, a
+// wrong type, out of range), or when the device gave no answer within 10 seconds.
 //
 // Example:
 //
@@ -613,7 +614,11 @@ func (s *BaseSensor) UpdateValue(property string, value any) error {
 	if !sourceReachable(s.GetSourceState()) {
 		return fmt.Errorf("%s is not reachable", s.GetDisplayName())
 	}
-	return s.writes.write(property, func() error { return writer.applyValue(property, value) }, !writer.isCommand(property))
+	checked, err := checkSensorWrite(s.GetPropertySpecs(), property, value)
+	if err != nil {
+		return err
+	}
+	return s.writes.write(property, func() error { return writer.applyValue(property, checked) }, !writer.isCommand(property))
 }
 
 // GetValue returns the current value of a sensor property.

@@ -34,6 +34,42 @@ def check_property_write(specs: Mapping[str, SensorPropertySpec], property: str,
     return value
 
 
+def check_sensor_write(specs: Mapping[str, SensorPropertySpec], property: str, value: Any) -> Any:
+    spec = specs.get(property)
+    if spec is None:
+        return value
+    if not spec.get("writable"):
+        raise ValueError(f"{property} is not writable")
+    # callers parse typed-in text, so "1234" for a text property arrives as a number
+    if spec["type"] == "string" and isinstance(value, bool):
+        value = "true" if value else "false"
+    elif spec["type"] == "string" and isinstance(value, int | float):
+        value = _number_text(value)
+    # None stays allowed, some setters take it as stop or clear
+    if value is not None and not _matches_type(spec, value):
+        raise ValueError(f"{property} takes a value of type {spec['type']}")
+    return check_property_write(specs, property, value)
+
+
+def _matches_type(spec: SensorPropertySpec, value: Any) -> bool:
+    is_number = isinstance(value, int | float) and not isinstance(value, bool) and math.isfinite(value)
+    match spec["type"]:
+        case "boolean":
+            return isinstance(value, bool)
+        case "number":
+            return is_number
+        case "string":
+            return isinstance(value, str)
+        case "enum":
+            return isinstance(value, str) or is_number
+        case "object":
+            return isinstance(value, Mapping | list)
+
+
+def _number_text(value: float) -> str:
+    return str(int(value)) if isinstance(value, float) and value.is_integer() else str(value)
+
+
 def _round_to_step(value: float, spec: SensorPropertySpec) -> float:
     step = spec["step"]
     base = spec.get("min", 0)

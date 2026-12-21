@@ -123,3 +123,57 @@ func TestCheckPropertyWrite(t *testing.T) {
 		}
 	}
 }
+
+func TestCheckSensorWrite(t *testing.T) {
+	specs := map[string]SensorPropertySpec{
+		"on":         {Type: SensorPropertyValueTypeBoolean, Writable: true},
+		"brightness": {Type: SensorPropertyValueTypeNumber, Min: new(0.0), Max: new(100.0), Writable: true},
+		"message":    {Type: SensorPropertyValueTypeString, Writable: true},
+		"velocity":   {Type: SensorPropertyValueTypeObject, Writable: true},
+		"detected":   {Type: SensorPropertyValueTypeBoolean},
+	}
+
+	rejects := []struct {
+		property string
+		value    any
+		message  string
+	}{
+		{"detected", true, "not writable"},
+		{"brightness", "9999", "type number"},
+		{"on", 1, "type boolean"},
+		{"velocity", "left", "type object"},
+		{"brightness", 101, "at most 100"},
+	}
+	for _, tc := range rejects {
+		if _, err := checkSensorWrite(specs, tc.property, tc.value); err == nil || !strings.Contains(err.Error(), tc.message) {
+			t.Errorf("%s %v err = %v, want %q", tc.property, tc.value, err, tc.message)
+		}
+	}
+
+	passes := []struct {
+		property string
+		value    any
+		want     any
+	}{
+		{"brightness", 80, 80},
+		{"message", 1234, "1234"},
+		{"message", 12.5, "12.5"},
+		{"velocity", nil, nil},
+		{"velocity", map[string]any{"pan": 1}, nil},
+		{"unknown", "x", "x"},
+	}
+	for _, tc := range passes {
+		got, err := checkSensorWrite(specs, tc.property, tc.value)
+		if err != nil || (tc.want != nil && got != tc.want) {
+			t.Errorf("%s %v = %v, %v; want %v", tc.property, tc.value, got, err, tc.want)
+		}
+	}
+}
+
+func TestUpdateValueChecksTheSpec(t *testing.T) {
+	light := NewLightControl("Hall")
+	light.applyPropertySpecs(map[string]SensorPropertySpec{"brightness": {Type: SensorPropertyValueTypeNumber, Min: new(0.0), Max: new(100.0), Writable: true}})
+	if err := light.UpdateValue("brightness", "9999"); err == nil || !strings.Contains(err.Error(), "type number") {
+		t.Fatalf("err = %v, want a type error", err)
+	}
+}

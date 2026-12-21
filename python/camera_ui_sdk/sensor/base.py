@@ -18,6 +18,7 @@ from typing import (
 )
 from uuid import uuid4
 
+from ..internal.property_check import check_sensor_write
 from ..internal.sensor_rpc import (
     CapabilityUpdateFn,
     PropertyUpdateFn,
@@ -824,8 +825,9 @@ class Sensor(ABC, Generic[TProperties, TStorage, TCapability]):
         Control sensors dispatch it to their semantic methods (`setOn`,
         `setActive`, `setTargetState`), so plugin overrides drive the hardware.
         Writes run one at a time per sensor in arrival order, a newer value of a
-        property replaces one still waiting, a command always runs. Unknown or
-        non-writable properties are ignored.
+        property replaces one still waiting, a command always runs. Unknown
+        properties are ignored, a property that is not writable or a value
+        outside its spec is refused.
 
         Plugin authors call the semantic methods on the concrete class instead.
 
@@ -834,6 +836,7 @@ class Sensor(ABC, Generic[TProperties, TStorage, TCapability]):
             value: Value to write.
 
         Raises:
+            ValueError: When the spec refuses the value.
             Exception: The setter's error when the device refused the value.
             TimeoutError: When nothing answered within 10 seconds.
             RuntimeError: While the source is ``unavailable`` or ``removed``.
@@ -845,8 +848,9 @@ class Sensor(ABC, Generic[TProperties, TStorage, TCapability]):
         """
         if not is_source_reachable(self._source_state):
             raise RuntimeError(f"{self.displayName} is not reachable")
+        checked = check_sensor_write(self._property_specs, property, value)
         await self._writes.write(
-            property, lambda: self._apply_value(property, value), not self._is_command(property)
+            property, lambda: self._apply_value(property, checked), not self._is_command(property)
         )
 
     def hasCapability(self, capability: TCapability | str) -> bool:

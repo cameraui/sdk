@@ -1,3 +1,4 @@
+import { checkSensorWrite } from '../internal/property-check.js';
 import { isSourceReachable } from '../internal/sensor-rpc.js';
 import { isEqual } from '../internal/shared-utils.js';
 import { WriteLane } from '../internal/write-lane.js';
@@ -605,7 +606,8 @@ export abstract class Sensor<TProperties extends object, TStorage extends object
    * to their semantic methods (`setOn`, `setActive`, `setTargetState`), so
    * plugin overrides drive the hardware. Writes run one at a time per sensor in
    * arrival order, a newer value of a property replaces one still waiting, a
-   * command always runs. Unknown or non-writable properties are ignored.
+   * command always runs. Unknown properties are ignored, a property that is
+   * not writable or a value outside its spec is refused.
    *
    * Plugin authors call the semantic methods on the concrete class instead.
    *
@@ -614,8 +616,8 @@ export abstract class Sensor<TProperties extends object, TStorage extends object
    * @param value - Value to write.
    *
    * @returns Resolves once the device took the value, rejects with the setter's
-   * error, when nothing answered within 10 seconds or while the source is
-   * `unavailable` or `removed`.
+   * error, when the spec refuses the value, when nothing answered within 10
+   * seconds or while the source is `unavailable` or `removed`.
    *
    * @example
    * ```ts
@@ -624,7 +626,8 @@ export abstract class Sensor<TProperties extends object, TStorage extends object
    */
   async updateValue(property: string, value: unknown): Promise<void> {
     if (!isSourceReachable(this._sourceState)) throw new Error(`${this.displayName} is not reachable`);
-    await this.#writes.write(property, () => this._applyValue(property, value), !this._isCommand(property));
+    const checked = checkSensorWrite(this._propertySpecs, property, value);
+    await this.#writes.write(property, () => this._applyValue(property, checked), !this._isCommand(property));
   }
 
   /**

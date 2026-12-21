@@ -80,6 +80,29 @@ type PropertySpecOverride struct {
 	MaxLength *int `msgpack:"maxLength,omitempty" json:"maxLength,omitempty"`
 }
 
+func checkSensorWrite(specs map[string]SensorPropertySpec, property string, value any) (any, error) {
+	spec, ok := specs[property]
+	if !ok {
+		return value, nil
+	}
+	if !spec.Writable {
+		return nil, fmt.Errorf("%s is not writable", property)
+	}
+	if spec.Type == SensorPropertyValueTypeString {
+		// callers parse typed-in text, so "1234" for a text property arrives as a number
+		if number, ok := numberOf(value); ok {
+			value = strconv.FormatFloat(number, 'f', -1, 64)
+		} else if flag, ok := value.(bool); ok {
+			value = strconv.FormatBool(flag)
+		}
+	}
+	// nil stays allowed, some setters take it as stop or clear
+	if value != nil && !matchesType(spec.Type, value) {
+		return nil, fmt.Errorf("%s takes a value of type %s", property, spec.Type)
+	}
+	return checkPropertyWrite(specs, property, value)
+}
+
 func checkPropertyWrite(specs map[string]SensorPropertySpec, property string, value any) (any, error) {
 	spec, ok := specs[property]
 	if !ok {
@@ -155,6 +178,30 @@ func sameWireValue(a, b any) bool {
 		return va.String() == vb.String()
 	}
 	return false
+}
+
+func matchesType(kind SensorPropertyValueType, value any) bool {
+	number, isNumber := numberOf(value)
+	isNumber = isNumber && !math.IsNaN(number) && !math.IsInf(number, 0)
+	_, isText := value.(string)
+	switch kind {
+	case SensorPropertyValueTypeBoolean:
+		_, ok := value.(bool)
+		return ok
+	case SensorPropertyValueTypeNumber:
+		return isNumber
+	case SensorPropertyValueTypeString:
+		return isText
+	case SensorPropertyValueTypeEnum:
+		return isText || isNumber
+	case SensorPropertyValueTypeObject:
+		switch reflect.Indirect(reflect.ValueOf(value)).Kind() {
+		case reflect.Map, reflect.Struct, reflect.Slice, reflect.Array:
+			return true
+		}
+		return false
+	}
+	return true
 }
 
 func numberOf(v any) (float64, bool) {

@@ -8,7 +8,7 @@ if TYPE_CHECKING:
     from .camera_wire import DetectionEventMessage
     from .event_emitter import AsyncEventEmitter
     from .manager_rpc import ConnectionStatus, DiscoveredCameraWithState
-    from .property_check import check_property_write
+    from .property_check import check_property_write, check_sensor_write
     from .sensor_rpc import (
         CapabilityUpdateFn,
         PropertyChangedEvent,
@@ -46,6 +46,7 @@ __all__ = [
     "CameraConfigPartial",
     "is_equal",
     "check_property_write",
+    "check_sensor_write",
     "is_source_reachable",
     "WRITE_CONCURRENCY",
     "WRITE_CALL_TIMEOUT_MS",
@@ -74,6 +75,7 @@ _LAZY: dict[str, tuple[str, str]] = {
     "CameraConfigPartial": (".camera_config_internal", "CameraConfigPartial"),
     "is_equal": (".shared_utils", "is_equal"),
     "check_property_write": (".property_check", "check_property_write"),
+    "check_sensor_write": (".property_check", "check_sensor_write"),
     "WRITE_CONCURRENCY": (".write_lane", "WRITE_CONCURRENCY"),
     "WRITE_CALL_TIMEOUT_MS": (".write_lane", "WRITE_CALL_TIMEOUT_MS"),
 }

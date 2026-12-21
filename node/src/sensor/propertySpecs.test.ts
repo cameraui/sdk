@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { checkPropertyWrite } from '../internal/property-check.js';
+import { checkPropertyWrite, checkSensorWrite } from '../internal/property-check.js';
+import { LightControl } from './light.js';
 import { SecuritySystem, SecuritySystemProperty, SecuritySystemState } from './securitySystem.js';
 
 import type { SensorSourcePatch } from '../internal/sensor-rpc.js';
@@ -77,5 +78,38 @@ describe('checkPropertyWrite', () => {
   it('rejects text over the limit', () => {
     expect(checkPropertyWrite(specs, 'text', 'Hall')).toBe('Hall');
     expect(() => checkPropertyWrite(specs, 'text', 'Hallway')).toThrow(/longer than 4/);
+  });
+});
+
+describe('checkSensorWrite', () => {
+  const specs: Record<string, SensorPropertySpec> = {
+    on: { type: 'boolean', writable: true },
+    brightness: { type: 'number', min: 0, max: 100, writable: true },
+    message: { type: 'string', writable: true },
+    velocity: { type: 'object', writable: true },
+    detected: { type: 'boolean' },
+  };
+
+  it('refuses a property that is not writable', () => {
+    expect(() => checkSensorWrite(specs, 'detected', true)).toThrow(/not writable/);
+  });
+
+  it('refuses a value of the wrong type, the range check still applies', () => {
+    expect(() => checkSensorWrite(specs, 'brightness', '9999')).toThrow(/type number/);
+    expect(() => checkSensorWrite(specs, 'on', 'yes')).toThrow(/type boolean/);
+    expect(() => checkSensorWrite(specs, 'brightness', 101)).toThrow(/at most 100/);
+    expect(checkSensorWrite(specs, 'brightness', 80)).toBe(80);
+  });
+
+  it('turns a parsed number for a text property back into text and lets null through', () => {
+    expect(checkSensorWrite(specs, 'message', 1234)).toBe('1234');
+    expect(checkSensorWrite(specs, 'velocity', undefined)).toBeUndefined();
+    expect(checkSensorWrite(specs, 'unknown', 'x')).toBe('x');
+  });
+
+  it('runs before a write reaches the sensor', async () => {
+    const light = new LightControl('Hall');
+    light._applyPropertySpecs({ brightness: { type: 'number', min: 0, max: 100, writable: true } });
+    await expect(light.updateValue('brightness', '9999')).rejects.toThrow(/type number/);
   });
 });
