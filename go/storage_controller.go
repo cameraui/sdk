@@ -40,7 +40,7 @@ func (sc *StorageController) createStorage(scope string) (*DeviceStorage, error)
 	sc.storages[scope] = storage
 
 	ns := getPluginNamespaces(sc.pluginInfo.ID)
-	cleanup, err := sc.client.RegisterHandler(ns.PluginStorageRPC, storage)
+	cleanup, err := registerHandler(sc.client, ns.PluginStorageRPC, storage)
 	if err != nil {
 		return nil, fmt.Errorf("failed to register storage RPC handler: %w", err)
 	}
@@ -61,7 +61,7 @@ func (sc *StorageController) createCameraStorage(cameraID string) (*DeviceStorag
 	// a re-added camera reuses the released storage, only the handler needs to come back
 	if storage.closeHandler == nil {
 		ns := getPluginCameraNamespaces(sc.pluginInfo.ID, cameraID)
-		cleanup, err := sc.client.RegisterHandler(ns.CameraStorageRPC, storage)
+		cleanup, err := registerHandler(sc.client, ns.CameraStorageRPC, storage)
 		if err != nil {
 			return nil, fmt.Errorf("failed to register camera storage RPC: %w", err)
 		}
@@ -83,7 +83,7 @@ func (sc *StorageController) createSensorStorage(sensorID string) (*DeviceStorag
 	sc.storages[key] = storage
 
 	ns := getPluginSensorNamespaces(sc.pluginInfo.ID, sensorID)
-	cleanup, err := sc.client.RegisterHandler(ns.SensorStorageRPC, storage)
+	cleanup, err := registerHandler(sc.client, ns.SensorStorageRPC, storage)
 	if err != nil {
 		return nil, fmt.Errorf("failed to register sensor storage RPC: %w", err)
 	}

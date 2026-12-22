@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+
+	rpc "github.com/cameraui/rpc/go"
 )
 
 var validSensorTypes = []SensorType{
@@ -220,4 +222,9 @@ func containsInterface(slice []PluginInterface, val PluginInterface) bool {
 
 func containsCapability(slice []PluginCapability, val PluginCapability) bool {
 	return slices.Contains(slice, val)
+}
+
+func registerHandler(client *rpc.Client, namespace string, handler any, opts ...rpc.HandlerOption) (rpc.CleanupFunc, error) {
+	// one broken call must not end the plugin
+	return client.RegisterHandler(namespace, handler, append(opts, rpc.WithPanicRecovery())...)
 }

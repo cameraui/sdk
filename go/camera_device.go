@@ -382,7 +382,7 @@ func (d *CameraDevice) Implement(impl any) error {
 	d.mu.Unlock()
 
 	pluginCamNS := getPluginCameraNamespaces(d.info.ID, d.camera.ID)
-	cleanup, err := d.client.RegisterHandler(pluginCamNS.CameraImplRPC, impl)
+	cleanup, err := registerHandler(d.client, pluginCamNS.CameraImplRPC, impl)
 	if err != nil {
 		return fmt.Errorf("failed to register camera impl RPC: %w", err)
 	}
@@ -495,7 +495,7 @@ func (d *CameraDevice) addSensor(s Sensor) error {
 
 	// every exported method of the sensor becomes a camelCase RPC endpoint
 	sensorProviderNS := getSensorProviderNamespaces(d.info.ID, s.GetID())
-	sensorCleanup, err := d.client.RegisterHandler(sensorProviderNS.SensorRPC, s, concurrentWrites())
+	sensorCleanup, err := registerHandler(d.client, sensorProviderNS.SensorRPC, s, concurrentWrites())
 	if err != nil {
 		return fmt.Errorf("failed to register sensor RPC: %w", err)
 	}
@@ -717,7 +717,7 @@ func (d *CameraDevice) init() error {
 	}
 	d.storageDevice = st
 
-	cleanup, err := d.client.RegisterHandler(pluginCamNS.CameraInterfacesRPC, map[string]any{
+	cleanup, err := registerHandler(d.client, pluginCamNS.CameraInterfacesRPC, map[string]any{
 		"streamUrl": func(sourceID string) (string, error) {
 			return d.getStreamURL(sourceID)
 		},

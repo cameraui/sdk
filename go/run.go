@@ -442,7 +442,7 @@ func (r *pluginRuntime) startPlugin(load *processLoadMessage) error {
 		}
 	}
 
-	r.cleanupRPC, err = client.RegisterHandler(r.namespaces.PluginChildRPC, r.plugin)
+	r.cleanupRPC, err = registerHandler(client, r.namespaces.PluginChildRPC, r.plugin)
 	if err != nil {
 		return fmt.Errorf("failed to register handler: %w", err)
 	}

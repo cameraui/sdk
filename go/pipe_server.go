@@ -60,7 +60,7 @@ func newPipeServer(client *rpc.Client, pluginID string) (*pipeServer, error) {
 	ps := &pipeServer{pipes: map[string]*pipe{}, lease: pipeLease}
 	ns := getPluginNamespaces(pluginID)
 
-	cleanup, err := client.RegisterHandler(ns.PluginPipeRPC, ps)
+	cleanup, err := registerHandler(client, ns.PluginPipeRPC, ps)
 	if err != nil {
 		return nil, err
 	}

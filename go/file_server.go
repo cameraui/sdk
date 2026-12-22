@@ -30,7 +30,7 @@ func newFileServer(client *rpc.Client, pluginID string) (*fileServer, error) {
 	fs := &fileServer{offered: map[string]struct{}{}}
 	ns := getPluginNamespaces(pluginID)
 
-	cleanup, err := client.RegisterHandler(ns.PluginFileServeRPC, fs)
+	cleanup, err := registerHandler(client, ns.PluginFileServeRPC, fs)
 	if err != nil {
 		return nil, err
 	}

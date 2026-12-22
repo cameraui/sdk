@@ -425,7 +425,7 @@ func (m *SensorManager) bind(s Sensor, recordID string) error {
 	applyRegistration(si, registration)
 
 	sensorProviderNS := getSensorProviderNamespaces(m.info.ID, s.GetID())
-	rpcCleanup, err := m.client.RegisterHandler(sensorProviderNS.SensorRPC, s, concurrentWrites())
+	rpcCleanup, err := registerHandler(m.client, sensorProviderNS.SensorRPC, s, concurrentWrites())
 	if err != nil {
 		return fmt.Errorf("failed to register sensor RPC: %w", err)
 	}
