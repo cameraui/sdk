@@ -1,6 +1,6 @@
 export default {
-  exclude: ["typescript", "eslint", "@stylistic/eslint-plugin"],
-  cooldown: "7d",
+  exclude: ['typescript', 'eslint', '@stylistic/eslint-plugin', 'rollup'],
+  cooldown: '7d',
   overrides: [
     {
       include: [
