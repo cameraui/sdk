@@ -31,3 +31,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --generate-notes
+
+      - name: Post to Discord
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOKS: ${{ secrets.DISCORD_WEBHOOKS }}
+          REPO_IS_PUBLIC: "true"
+        run: node .github/scripts/discord-release.mjs developer "SDK for Go" "${GITHUB_REF_NAME#go/v}" https://pkg.go.dev/github.com/cameraui/sdk/go

@@ -45,3 +45,10 @@ jobs:
         uses: pypa/gh-action-pypi-publish@v1.14.2
         with:
           packages-dir: python/dist
+
+      - name: Post to Discord
+        continue-on-error: true
+        env:
+          DISCORD_WEBHOOKS: ${{ secrets.DISCORD_WEBHOOKS }}
+          REPO_IS_PUBLIC: "true"
+        run: node .github/scripts/discord-release.mjs developer "SDK for Python" "${GITHUB_REF_NAME#python-v}" https://pypi.org/project/camera-ui-sdk/
