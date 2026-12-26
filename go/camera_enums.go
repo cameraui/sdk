@@ -87,6 +87,17 @@ const (
 	CameraAspectRatio1x1  CameraAspectRatio = "1:1"
 )
 
+// CameraPlayerFormat is the shape of the large player in the UI. Picture
+// follows the aspect ratio of the camera, a ratio fits the picture into that
+// shape with black bars.
+type CameraPlayerFormat string
+
+const (
+	CameraPlayerFormatPicture CameraPlayerFormat = "picture"
+	CameraPlayerFormat16x9    CameraPlayerFormat = "16:9"
+	CameraPlayerFormat4x3     CameraPlayerFormat = "4:3"
+)
+
 // MotionResolution is the motion detection resolution setting.
 // Higher resolution = more accurate but slower.
 type MotionResolution string

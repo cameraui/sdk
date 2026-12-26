@@ -111,6 +111,7 @@ BUCKETS: dict[str, str] = {
     "CameraRole": "camera",
     "CameraActivityMode": "camera",
     "CameraAspectRatio": "camera",
+    "CameraPlayerFormat": "camera",
     "CameraDetectionSettings": "camera",
     "FaceDetectionSettings": "camera",
     "FaceMatchSensitivity": "camera",

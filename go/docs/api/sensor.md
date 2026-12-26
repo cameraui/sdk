@@ -1016,7 +1016,7 @@ Storage returns the per\-sensor storage, nil before registration.
 
 	func (s *BaseSensor) UpdateValue(property string, value any) error
 
-UpdateValue writes a property the way a consumer does: through the semantic setter, after the writes queued before it. It returns the setter's error, or an error when the device gave no answer within 10 seconds.
+UpdateValue writes a property the way a consumer does: through the semantic setter, after the writes queued before it. It returns the setter's error, an error when the spec refuses the value \(a property that is not writable, a wrong type, out of range\), or when the device gave no answer within 10 seconds.
 
 Example:
 

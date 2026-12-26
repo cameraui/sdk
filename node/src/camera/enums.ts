@@ -86,6 +86,12 @@ export type CameraAspectRatioPreset = '16:9' | '9:16' | '8:3' | '4:3' | '1:1';
 export type CameraAspectRatio = CameraAspectRatioPreset | `${number}:${number}`;
 
 /**
+ * Shape of the large player in the UI. `picture` follows the aspect ratio of the
+ * camera, a ratio fits the picture into that shape with black bars.
+ */
+export type CameraPlayerFormat = 'picture' | '16:9' | '4:3';
+
+/**
  * Line crossing direction filter.
  * - `both`: Trigger on crossings in either direction
  * - `a-to-b`: Trigger only when crossing from A side to B side

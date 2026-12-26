@@ -5,6 +5,7 @@ import type {
   AudioCodec,
   CameraActivityMode,
   CameraAspectRatio,
+  CameraPlayerFormat,
   CameraPower,
   CameraRole,
   CameraType,
@@ -118,6 +119,8 @@ export interface CameraUiSettings {
   activityMode: CameraActivityMode;
   /** Display aspect ratio. */
   aspectRatio: CameraAspectRatio;
+  /** Shape of the large player in the UI. Unset means `picture`. */
+  playerFormat?: CameraPlayerFormat;
 }
 
 /** Plugin assignment info. */

@@ -890,6 +890,21 @@ CameraNotificationSettings is the push notification configuration of a camera.
 	    Speed NotificationSpeed `msgpack:"speed,omitempty" json:"speed"`
 	}
 
+<a name="CameraPlayerFormat"></a>
+## type CameraPlayerFormat
+
+CameraPlayerFormat is the shape of the large player in the UI. Picture follows the aspect ratio of the camera, a ratio fits the picture into that shape with black bars.
+
+	type CameraPlayerFormat string
+
+<a name="CameraPlayerFormatPicture"></a>
+
+	const (
+	    CameraPlayerFormatPicture CameraPlayerFormat = "picture"
+	    CameraPlayerFormat16x9    CameraPlayerFormat = "16:9"
+	    CameraPlayerFormat4x3     CameraPlayerFormat = "4:3"
+	)
+
 <a name="CameraPluginInfo"></a>
 ## type CameraPluginInfo
 
@@ -1008,6 +1023,9 @@ CameraUiSettings is UI display settings for a camera.
 	    ActivityMode CameraActivityMode `msgpack:"activityMode" json:"activityMode"`
 	    // AspectRatio is the display aspect ratio.
 	    AspectRatio CameraAspectRatio `msgpack:"aspectRatio" json:"aspectRatio"`
+	    // PlayerFormat is the shape of the large player in the UI. Empty means
+	    // CameraPlayerFormatPicture.
+	    PlayerFormat CameraPlayerFormat `msgpack:"playerFormat,omitempty" json:"playerFormat,omitempty"`
 	}
 
 <a name="CameraZones"></a>

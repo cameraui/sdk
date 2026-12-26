@@ -81,6 +81,12 @@ CameraAspectRatioPreset = Literal["16:9", "9:16", "8:3", "4:3", "1:1"]
 CameraAspectRatio = CameraAspectRatioPreset | str
 """Camera aspect ratio for UI display: a preset or any custom ``width:height`` ratio."""
 
+CameraPlayerFormat = Literal["picture", "16:9", "4:3"]
+"""
+Shape of the large player in the UI. ``picture`` follows the aspect ratio of the
+camera, a ratio fits the picture into that shape with black bars.
+"""
+
 Point = tuple[float, float]
 """Zone polygon coordinate as [x, y] tuple (0-100 percentage)."""
 

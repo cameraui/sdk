@@ -283,6 +283,9 @@ type CameraUiSettings struct {
 	ActivityMode CameraActivityMode `msgpack:"activityMode" json:"activityMode"`
 	// AspectRatio is the display aspect ratio.
 	AspectRatio CameraAspectRatio `msgpack:"aspectRatio" json:"aspectRatio"`
+	// PlayerFormat is the shape of the large player in the UI. Empty means
+	// CameraPlayerFormatPicture.
+	PlayerFormat CameraPlayerFormat `msgpack:"playerFormat,omitempty" json:"playerFormat,omitempty"`
 }
 
 // CameraConfigInputSettings is a camera input/source definition supplied when

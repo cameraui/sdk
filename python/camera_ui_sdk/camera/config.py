@@ -11,6 +11,7 @@ from .enums import (
     AudioCodec,
     CameraActivityMode,
     CameraAspectRatio,
+    CameraPlayerFormat,
     CameraPower,
     CameraRole,
     CameraType,
@@ -155,6 +156,8 @@ class CameraUiSettings(TypedDict):
     """When the live stream runs: continuously, only during activity, or on demand."""
     aspectRatio: CameraAspectRatio
     """Display aspect ratio."""
+    playerFormat: NotRequired[CameraPlayerFormat]
+    """Shape of the large player in the UI. Unset means ``picture``."""
 
 
 class AssignedPlugin(TypedDict):
