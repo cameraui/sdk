@@ -43,7 +43,7 @@
   "author": "seydx",
   "devDependencies": {
     "@types/node": "^26.6.12",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "tsx": "^4.23.16",
     "typescript": "5.9.3",
     "updates": "^20.1.0"
