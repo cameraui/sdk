@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Literal, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 NotificationSpeed = Literal["immediate", "balanced", "best"]
 """
@@ -26,3 +26,5 @@ class CameraNotificationSettings(TypedDict):
     """Minimum seconds between pushes. Critical alerts bypass it and do not count toward it."""
     speed: NotificationSpeed
     """How long a push waits for a good picture."""
+    tiles: NotRequired[list[str] | None]
+    """Sensors the opened push shows, by sensor id and in this order. ``None`` picks them automatically, an empty list shows none."""

@@ -22,4 +22,6 @@ export interface CameraNotificationSettings {
   cooldown: number;
   /** How long a push waits for a good picture. */
   speed: NotificationSpeed;
+  /** Sensors the opened push shows, by sensor id and in this order. `null` picks them automatically, an empty list shows none. */
+  tiles?: string[] | null;
 }

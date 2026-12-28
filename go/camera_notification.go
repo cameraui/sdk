@@ -24,4 +24,7 @@ type CameraNotificationSettings struct {
 	Cooldown float64 `msgpack:"cooldown,omitempty" json:"cooldown"`
 	// Speed decides how long a push waits for a good picture.
 	Speed NotificationSpeed `msgpack:"speed,omitempty" json:"speed"`
+	// Tiles are the sensors the opened push shows, by sensor id and in this order.
+	// Nil picks them automatically, an empty list shows none.
+	Tiles []string `msgpack:"tiles" json:"tiles"`
 }
