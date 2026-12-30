@@ -22,8 +22,8 @@ export type AccessArea = AreaOf<AccessRight>;
 export type AccessRights = { [A in AccessArea]?: LevelOf<A> };
 
 interface AreaFlags {
-  // on the same camera, the area is worth nothing without it
-  requires?: CameraRight;
+  // the area is worth nothing without it, a camera right on the same camera
+  requires?: AccessRight;
   // mixes data of every camera, counts only for a grant on all of them
   allCameras?: true;
   // whoever may write here can take over the server
@@ -42,18 +42,17 @@ const FLAGS: Partial<Record<AccessArea, AreaFlags>> = {
   export: { requires: 'recordings:read' },
   analysis: { requires: 'events:read' },
   shares: { requires: 'live:read' },
-  sources: { critical: true },
   faces: { allCameras: true },
   recording_settings: { allCameras: true },
-  automations: { critical: true, allCameras: true },
+  automations: { allCameras: true },
+  automations_web: { requires: 'automations:write', allCameras: true },
   logs: { allCameras: true },
-  plugins: { critical: true },
-  updates: { critical: true },
-  workers: { critical: true },
-  remote: { critical: true },
-  streaming: { critical: true },
-  backup: { critical: true },
-  system: { critical: true },
+  // its RTSP login opens every camera
+  streaming: { requires: 'live:read', allCameras: true },
+  plugins_install: { requires: 'plugins:write', critical: true },
+  workers_pair: { requires: 'workers:write', critical: true },
+  backup_restore: { requires: 'backup:write', critical: true },
+  config: { requires: 'system:write', critical: true },
   terminal: { critical: true },
 };
 

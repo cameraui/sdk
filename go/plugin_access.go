@@ -45,6 +45,7 @@ const (
 	AccessRightAutomationsRead         AccessRight = "automations:read"
 	AccessRightAutomationsWrite        AccessRight = "automations:write"
 	AccessRightAutomationsRunWrite     AccessRight = "automations_run:write"
+	AccessRightAutomationsWebWrite     AccessRight = "automations_web:write"
 	AccessRightAssistantWrite          AccessRight = "assistant:write"
 	AccessRightAssistantSettingsRead   AccessRight = "assistant_settings:read"
 	AccessRightAssistantSettingsWrite  AccessRight = "assistant_settings:write"
@@ -78,6 +79,10 @@ const (
 	AccessRightBackupWrite             AccessRight = "backup:write"
 	AccessRightSystemRead              AccessRight = "system:read"
 	AccessRightSystemWrite             AccessRight = "system:write"
+	AccessRightPluginsInstallWrite     AccessRight = "plugins_install:write"
+	AccessRightWorkersPairWrite        AccessRight = "workers_pair:write"
+	AccessRightBackupRestoreWrite      AccessRight = "backup_restore:write"
+	AccessRightConfigWrite             AccessRight = "config:write"
 	AccessRightTerminalWrite           AccessRight = "terminal:write"
 )
 
@@ -120,6 +125,7 @@ var ServerRights = []AccessRight{
 	AccessRightAutomationsRead,
 	AccessRightAutomationsWrite,
 	AccessRightAutomationsRunWrite,
+	AccessRightAutomationsWebWrite,
 	AccessRightAssistantWrite,
 	AccessRightAssistantSettingsRead,
 	AccessRightAssistantSettingsWrite,
@@ -153,6 +159,10 @@ var ServerRights = []AccessRight{
 	AccessRightBackupWrite,
 	AccessRightSystemRead,
 	AccessRightSystemWrite,
+	AccessRightPluginsInstallWrite,
+	AccessRightWorkersPairWrite,
+	AccessRightBackupRestoreWrite,
+	AccessRightConfigWrite,
 	AccessRightTerminalWrite,
 }
 

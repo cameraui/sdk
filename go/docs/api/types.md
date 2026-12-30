@@ -236,6 +236,7 @@ Shared utility types: the `Logger` interface every plugin and camera exposes, th
 	    AccessRightAutomationsRead,
 	    AccessRightAutomationsWrite,
 	    AccessRightAutomationsRunWrite,
+	    AccessRightAutomationsWebWrite,
 	    AccessRightAssistantWrite,
 	    AccessRightAssistantSettingsRead,
 	    AccessRightAssistantSettingsWrite,
@@ -269,6 +270,10 @@ Shared utility types: the `Logger` interface every plugin and camera exposes, th
 	    AccessRightBackupWrite,
 	    AccessRightSystemRead,
 	    AccessRightSystemWrite,
+	    AccessRightPluginsInstallWrite,
+	    AccessRightWorkersPairWrite,
+	    AccessRightBackupRestoreWrite,
+	    AccessRightConfigWrite,
 	    AccessRightTerminalWrite,
 	}
 

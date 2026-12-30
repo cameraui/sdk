@@ -41,6 +41,7 @@ ServerRight = Literal[
     "automations:read",
     "automations:write",
     "automations_run:write",
+    "automations_web:write",
     "assistant:write",
     "assistant_settings:read",
     "assistant_settings:write",
@@ -74,6 +75,10 @@ ServerRight = Literal[
     "backup:write",
     "system:read",
     "system:write",
+    "plugins_install:write",
+    "workers_pair:write",
+    "backup_restore:write",
+    "config:write",
     "terminal:write",
 ]
 """A right that counts for the whole server."""

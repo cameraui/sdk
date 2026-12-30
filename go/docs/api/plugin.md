@@ -189,6 +189,7 @@ AccessRight is a right a user can have, as area and level. A user with the write
 	    AccessRightAutomationsRead         AccessRight = "automations:read"
 	    AccessRightAutomationsWrite        AccessRight = "automations:write"
 	    AccessRightAutomationsRunWrite     AccessRight = "automations_run:write"
+	    AccessRightAutomationsWebWrite     AccessRight = "automations_web:write"
 	    AccessRightAssistantWrite          AccessRight = "assistant:write"
 	    AccessRightAssistantSettingsRead   AccessRight = "assistant_settings:read"
 	    AccessRightAssistantSettingsWrite  AccessRight = "assistant_settings:write"
@@ -222,6 +223,10 @@ AccessRight is a right a user can have, as area and level. A user with the write
 	    AccessRightBackupWrite             AccessRight = "backup:write"
 	    AccessRightSystemRead              AccessRight = "system:read"
 	    AccessRightSystemWrite             AccessRight = "system:write"
+	    AccessRightPluginsInstallWrite     AccessRight = "plugins_install:write"
+	    AccessRightWorkersPairWrite        AccessRight = "workers_pair:write"
+	    AccessRightBackupRestoreWrite      AccessRight = "backup_restore:write"
+	    AccessRightConfigWrite             AccessRight = "config:write"
 	    AccessRightTerminalWrite           AccessRight = "terminal:write"
 	)
 
