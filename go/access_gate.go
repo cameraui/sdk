@@ -27,7 +27,7 @@ var interfaceMethods = map[string]AccessRight{
 	"embedPersonImages":          AccessRightAnalysisRead,
 	"segmentImages":              AccessRightAnalysisRead,
 	"getOAuthMetadata":           AccessRightPluginsRead,
-	"getOAuthState":              AccessRightPluginsRead,
+	"getOAuthState":              AccessRightPluginsWrite,
 	"startDeviceFlow":            AccessRightPluginsWrite,
 	"cancelDeviceFlow":           AccessRightPluginsWrite,
 	"startAuthCodeFlow":          AccessRightPluginsWrite,

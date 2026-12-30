@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"strings"
 	"sync"
+	"unicode"
 
 	rpc "github.com/cameraui/rpc/go"
 )
@@ -118,7 +119,7 @@ func BuildSnapshotUrl(cameraName, sourceName, snapshotUrl string, opts *Snapshot
 
 	var params []string
 	source := createSourceName(cameraName, sourceName)
-	params = append(params, fmt.Sprintf("src=%s", source))
+	params = append(params, "src="+url.QueryEscape(source))
 
 	if opts.Width > 0 {
 		params = append(params, fmt.Sprintf("w=%d", opts.Width))
@@ -252,7 +253,17 @@ func decodeMsgpack(logger *Logger, data []byte, target any, context string) bool
 }
 
 func createSourceName(cameraName, sourceName string) string {
-	return "cui_" + strings.ToLower(strings.ReplaceAll(cameraName, " ", "_")) + "_" + strings.ToLower(strings.ReplaceAll(sourceName, " ", "_"))
+	return "cui_" + streamName(cameraName) + "_" + streamName(sourceName)
+}
+
+func streamName(name string) string {
+	runes := []rune(name)
+	for i, r := range runes {
+		if unicode.IsControl(r) || strings.ContainsRune(` #?%\`, r) || (r == '/' && i+1 < len(runes) && runes[i+1] == '.') {
+			runes[i] = '_'
+		}
+	}
+	return strings.ToLower(string(runes))
 }
 
 func runTogether(fns []func()) {

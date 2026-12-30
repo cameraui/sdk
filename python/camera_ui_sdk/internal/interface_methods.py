@@ -15,7 +15,7 @@ INTERFACE_METHODS: dict[str, AccessRight] = {
     "embedPersonImages": "analysis:read",
     "segmentImages": "analysis:read",
     "getOAuthMetadata": "plugins:read",
-    "getOAuthState": "plugins:read",
+    "getOAuthState": "plugins:write",
     "startDeviceFlow": "plugins:write",
     "cancelDeviceFlow": "plugins:write",
     "startAuthCodeFlow": "plugins:write",

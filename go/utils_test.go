@@ -82,3 +82,19 @@ func TestIsEqualNestedMapsAndSlices(t *testing.T) {
 		t.Fatal("maps of different size must differ")
 	}
 }
+
+func TestCreateSourceName(t *testing.T) {
+	for name, want := range map[string]string{
+		"Front Door":          "cui_front_door_main",
+		"Garage/Yard":         "cui_garage/yard_main",
+		"K\u00fcche":          "cui_k\u00fcche_main",
+		"door_main?video&x=":  "cui_door_main_video&x=_main",
+		"a#b%2F\\c+d;e\n":     "cui_a_b_2f_c+d;e__main",
+		"Hof & Tor":           "cui_hof_&_tor_main",
+		"x/../cui_front_door": "cui_x_../cui_front_door_main",
+	} {
+		if got := createSourceName(name, "main"); got != want {
+			t.Errorf("createSourceName(%q) = %q, want %q", name, got, want)
+		}
+	}
+}

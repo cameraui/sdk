@@ -1230,10 +1230,10 @@ Notification is the payload published via api.NotificationManager.Publish or rou
 	    // Data carries plugin-specific context (cameraId, eventId, plugin-defined
 	    // keys), string values only.
 	    Data map[string]string `msgpack:"data,omitempty" json:"data,omitempty"`
-	    // AdminOnly restricts delivery to users with the master or admin role.
-	    // Use it for operational alerts (camera offline, disk full, plugin
-	    // failures) so they don't reach guests the instance is merely shared
-	    // with. Defaults to false.
+	    // AdminOnly restricts delivery to admins, and to users with the right
+	    // system_notifications:read when Data names no camera. Use it for
+	    // operational alerts (camera offline, disk full, plugin failures) so they
+	    // don't reach guests the instance is merely shared with. Defaults to false.
 	    AdminOnly bool `msgpack:"adminOnly,omitempty" json:"adminOnly,omitempty"`
 	    // Silent delivers without sound, vibration or badge increment: meant for
 	    // publishes that replace an earlier notification with the same Tag
