@@ -29,6 +29,7 @@ type PluginAPI struct {
 	StoragePath string
 
 	storageController *StorageController
+	accessGate        *accessGate
 }
 
 func newPluginAPI(
@@ -38,6 +39,7 @@ func newPluginAPI(
 	downloadManager *DownloadManager,
 	notificationManager *NotificationManager,
 	storageController *StorageController,
+	accessGate *accessGate,
 	storagePath string,
 ) *PluginAPI {
 	return &PluginAPI{
@@ -48,6 +50,7 @@ func newPluginAPI(
 		DownloadManager:     downloadManager,
 		NotificationManager: notificationManager,
 		storageController:   storageController,
+		accessGate:          accessGate,
 		StoragePath:         storagePath,
 	}
 }

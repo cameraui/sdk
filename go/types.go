@@ -115,4 +115,6 @@ type processResponse struct {
 	RunID      string `msgpack:"runId,omitempty" json:"runId,omitempty"`
 	Resumed    bool   `msgpack:"resumed,omitempty" json:"resumed,omitempty"`
 	Code       string `msgpack:"code,omitempty" json:"code,omitempty"`
+	// what users may call, the server refuses everything else for them
+	MethodAccess map[string]MethodAccess `msgpack:"methodAccess,omitempty" json:"methodAccess,omitempty"`
 }

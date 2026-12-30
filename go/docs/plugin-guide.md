@@ -728,6 +728,49 @@ alarm := cameraui.NewSecuritySystem("Alarm",
 )
 ```
 
+### 6.5 Methods users may call
+
+By default only administrators, the server and other plugins can call the methods of your plugin. When a view of yours is meant for everyone, name the methods it needs and the right a user must have for each. This needs camera.ui 2.7.0, so set `engines["camera.ui"]` to `>=2.7.0`.
+
+```go
+func (p *MyPlugin) MethodAccess() map[string]cameraui.MethodAccess {
+    return map[string]cameraui.MethodAccess{
+        "getClip":   {Right: cameraui.AccessRightRecordingsRead, CameraArg: cameraui.Int(0)},
+        "listClips": {Right: cameraui.AccessRightRecordingsRead, Filters: true},
+    }
+}
+
+func (p *MyPlugin) GetClip(ctx context.Context, cameraID, clipID string) *Clip {
+    for _, clip := range p.clips {
+        if clip.ID == clipID && clip.CameraID == cameraID {
+            return clip
+        }
+    }
+    return nil
+}
+
+func (p *MyPlugin) ListClips(ctx context.Context) []*Clip {
+    access := p.API.CallerAccess(ctx)
+    clips := []*Clip{}
+    for _, clip := range p.clips {
+        if access.Can(cameraui.AccessRightRecordingsRead, clip.CameraID) {
+            clips = append(clips, clip)
+        }
+    }
+    return clips
+}
+```
+
+The keys are the method names on the wire, with a lowercase first letter.
+
+- **`CameraArg`** is the position of the argument with the camera ID, the context not counted. The host checks the right on that camera before your method runs.
+- **`Filters`** is for methods that span several cameras. The host lets the call through when the user has the right on at least one camera, and your method leaves out the rest with `API.CallerAccess(ctx)`.
+- **A right for the whole server** such as `faces:read` needs neither of the two.
+
+Read `API.CallerAccess(ctx)` with the context of the call. For an administrator, the server and other plugins it allows everything, so the same method works for all of them. A method with a camera right but without `CameraArg` or `Filters` stays with administrators, and the plugin log says so.
+
+A tool for the assistant names its right in `AssistantToolSpec.Right`. Give `CallAssistantTool` the context of the call as its first argument (`AssistantToolProviderContext`), then `CallerAccess` tells you about the user who asked, and a tool that spans several cameras leaves out the rest the same way.
+
 ## 7. Logging
 
 `p.Logger` is a `*cameraui.Logger`. The methods are `Log`, `Warn`, `Error`, `Success`, `Debug`, `Trace`, and `Attention` — each accepts variadic `any` arguments joined with spaces by the host. `Debug` and `Trace` are gated by the host log level.

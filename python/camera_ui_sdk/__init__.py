@@ -127,7 +127,10 @@ from .observable import (
 )
 from .plugin import (
     API_EVENT,
+    CAMERA_RIGHTS,
     PROTOCOL_LEVEL,
+    SERVER_RIGHTS,
+    AccessRight,
     APIListener,
     AssistantModelChunk,
     AssistantModelContent,
@@ -162,6 +165,8 @@ from .plugin import (
     AudioDetectionPluginResponse,
     AudioMetadata,
     BasePlugin,
+    CallerAccess,
+    CameraRight,
     ClassifierDetectionInterface,
     ClassifierDetectionPluginResponse,
     ClipDetectionInterface,
@@ -175,6 +180,7 @@ from .plugin import (
     ImageMetadata,
     LicensePlateDetectionInterface,
     LicensePlateDetectionPluginResponse,
+    MethodAccess,
     MotionDetectionInterface,
     MotionDetectionPluginResponse,
     Notification,
@@ -205,6 +211,7 @@ from .plugin import (
     SegmentationInterface,
     SegmentationPluginResponse,
     SensorDiscoveryProvider,
+    ServerRight,
     ServicePlugin,
     Severity,
     can_create_cameras,
@@ -631,6 +638,14 @@ from .storage import (
 from .types import LoggerService
 
 __all__ = [
+    # Access
+    "CAMERA_RIGHTS",
+    "SERVER_RIGHTS",
+    "AccessRight",
+    "CallerAccess",
+    "CameraRight",
+    "MethodAccess",
+    "ServerRight",
     # Reactive primitives
     "BehaviorSubject",
     "Disposable",

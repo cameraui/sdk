@@ -654,6 +654,36 @@ alarm = SecuritySystem(
 )
 ```
 
+### 6.5 Methods users may call
+
+By default only administrators, the server and other plugins can call the methods of your plugin. When a view of yours is meant for everyone, name the methods it needs and the right a user must have for each. This needs camera.ui 2.7.0, so set `engines["camera.ui"]` to `>=2.7.0`.
+
+```python
+@property
+def method_access(self) -> dict[str, MethodAccess]:
+    return {
+        "getClip": {"right": "recordings:read", "cameraArg": 0},
+        "listClips": {"right": "recordings:read", "filters": True},
+    }
+
+
+async def getClip(self, camera_id: str, clip_id: str) -> Clip | None:
+    return next((c for c in self.clips if c.id == clip_id and c.camera_id == camera_id), None)
+
+
+async def listClips(self) -> list[Clip]:
+    access = self.api.callerAccess()
+    return [c for c in self.clips if access.can("recordings:read", c.camera_id)]
+```
+
+- **`cameraArg`** is the position of the argument with the camera ID, `self` not counted. The host checks the right on that camera before your method runs.
+- **`filters`** is for methods that span several cameras. The host lets the call through when the user has the right on at least one camera, and your method leaves out the rest with `api.callerAccess()`.
+- **A right for the whole server** such as `faces:read` needs neither of the two.
+
+Read `api.callerAccess()` at the start of the method, before the first `await`. For an administrator, the server and other plugins it allows everything, so the same method works for all of them. A method with a camera right but without `cameraArg` or `filters` stays with administrators, and the plugin log says so.
+
+A tool for the assistant names its right in `AssistantToolSpec["right"]`. `callerAccess()` in `callAssistantTool` tells you about the user who asked, so a tool that spans several cameras leaves out the rest the same way.
+
 ## 7. Logging
 
 `self.logger` is a `LoggerService`. The methods are `log`, `warn`, `error`, `success`, `debug`, `trace`, and `attention` — each accepts a list of arguments joined with spaces by the host. `debug` and `trace` are gated by host log level.

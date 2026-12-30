@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any, Literal, NotRequired, Protocol, TypedDict, runtime_checkable
 
+from .access import AccessRight
+
 
 class AssistantToolStringProperty(TypedDict):
     """String argument of a tool input."""
@@ -153,7 +155,11 @@ class AssistantToolSpec(TypedDict):
     """The user confirms every call before it runs. Set it on anything that changes state."""
 
     adminOnly: NotRequired[bool]
-    """Hidden from users without the admin role."""
+    """Hidden from users without the admin role. A server from 2.7.0 goes by ``right`` when the tool names one."""
+
+    right: NotRequired[AccessRight]
+    """Hidden from users without this right. A camera right on one camera is enough, ``callAssistantTool`` then leaves out what ``callerAccess()`` does not allow.
+    A tool without ``right`` and ``adminOnly`` is only offered to users who may watch every camera and its recordings."""
 
     timeoutMs: NotRequired[int]
     """Time the host waits for ``callAssistantTool``, in milliseconds. Default 60000."""
@@ -164,8 +170,8 @@ class AssistantToolSpec(TypedDict):
 
 class AssistantToolContext(TypedDict):
     """Who is asking and in which language. Passed to every tool call; the host
-    has already enforced ``adminOnly`` and ``approval``, the fields are
-    information."""
+    has already enforced ``adminOnly``, ``right`` and ``approval``, the fields
+    are information."""
 
     userId: str
     """ID of the user talking to the assistant."""

@@ -141,6 +141,90 @@ APIEvent identifies a lifecycle event emitted on the PluginAPI eventEmitter. Plu
 	    APIEventShutdown APIEvent = "shutdown"
 	)
 
+<a name="AccessRight"></a>
+## type AccessRight
+
+AccessRight is a right a user can have, as area and level. A user with the write level of an area also has its read level.
+
+	type AccessRight string
+
+<a name="AccessRightLiveRead"></a>Rights that are given for single cameras.
+
+	const (
+	    AccessRightLiveRead        AccessRight = "live:read"
+	    AccessRightTalkWrite       AccessRight = "talk:write"
+	    AccessRightPtzWrite        AccessRight = "ptz:write"
+	    AccessRightControlsRead    AccessRight = "controls:read"
+	    AccessRightControlsWrite   AccessRight = "controls:write"
+	    AccessRightLocksRead       AccessRight = "locks:read"
+	    AccessRightLocksWrite      AccessRight = "locks:write"
+	    AccessRightPrivacyWrite    AccessRight = "privacy:write"
+	    AccessRightEventsRead      AccessRight = "events:read"
+	    AccessRightEventsWrite     AccessRight = "events:write"
+	    AccessRightRecordingsRead  AccessRight = "recordings:read"
+	    AccessRightRecordingsWrite AccessRight = "recordings:write"
+	    AccessRightExportWrite     AccessRight = "export:write"
+	    AccessRightDeleteWrite     AccessRight = "delete:write"
+	    AccessRightAnalysisRead    AccessRight = "analysis:read"
+	    AccessRightSharesRead      AccessRight = "shares:read"
+	    AccessRightSharesWrite     AccessRight = "shares:write"
+	    AccessRightSettingsRead    AccessRight = "settings:read"
+	    AccessRightSettingsWrite   AccessRight = "settings:write"
+	    AccessRightSourcesRead     AccessRight = "sources:read"
+	    AccessRightSourcesWrite    AccessRight = "sources:write"
+	    AccessRightCamerasRead     AccessRight = "cameras:read"
+	    AccessRightCamerasWrite    AccessRight = "cameras:write"
+	)
+
+<a name="AccessRightSensorsRead"></a>Rights that count for the whole server.
+
+	const (
+	    AccessRightSensorsRead             AccessRight = "sensors:read"
+	    AccessRightSensorsWrite            AccessRight = "sensors:write"
+	    AccessRightRoomsWrite              AccessRight = "rooms:write"
+	    AccessRightFacesRead               AccessRight = "faces:read"
+	    AccessRightFacesWrite              AccessRight = "faces:write"
+	    AccessRightAlertsRead              AccessRight = "alerts:read"
+	    AccessRightAlertsWrite             AccessRight = "alerts:write"
+	    AccessRightAutomationsRead         AccessRight = "automations:read"
+	    AccessRightAutomationsWrite        AccessRight = "automations:write"
+	    AccessRightAutomationsRunWrite     AccessRight = "automations_run:write"
+	    AccessRightAssistantWrite          AccessRight = "assistant:write"
+	    AccessRightAssistantSettingsRead   AccessRight = "assistant_settings:read"
+	    AccessRightAssistantSettingsWrite  AccessRight = "assistant_settings:write"
+	    AccessRightSystemNotificationsRead AccessRight = "system_notifications:read"
+	    AccessRightRecordingSettingsRead   AccessRight = "recording_settings:read"
+	    AccessRightRecordingSettingsWrite  AccessRight = "recording_settings:write"
+	    AccessRightCastWrite               AccessRight = "cast:write"
+	    AccessRightUsersRead               AccessRight = "users:read"
+	    AccessRightUsersWrite              AccessRight = "users:write"
+	    AccessRightAuditRead               AccessRight = "audit:read"
+	    AccessRightMetricsRead             AccessRight = "metrics:read"
+	    AccessRightLogsRead                AccessRight = "logs:read"
+	    AccessRightLogsWrite               AccessRight = "logs:write"
+	    AccessRightTrainingRead            AccessRight = "training:read"
+	    AccessRightTrainingWrite           AccessRight = "training:write"
+	    AccessRightMqttRead                AccessRight = "mqtt:read"
+	    AccessRightMqttWrite               AccessRight = "mqtt:write"
+	    AccessRightInstancesRead           AccessRight = "instances:read"
+	    AccessRightInstancesWrite          AccessRight = "instances:write"
+	    AccessRightPluginsRead             AccessRight = "plugins:read"
+	    AccessRightPluginsWrite            AccessRight = "plugins:write"
+	    AccessRightUpdatesRead             AccessRight = "updates:read"
+	    AccessRightUpdatesWrite            AccessRight = "updates:write"
+	    AccessRightWorkersRead             AccessRight = "workers:read"
+	    AccessRightWorkersWrite            AccessRight = "workers:write"
+	    AccessRightRemoteRead              AccessRight = "remote:read"
+	    AccessRightRemoteWrite             AccessRight = "remote:write"
+	    AccessRightStreamingRead           AccessRight = "streaming:read"
+	    AccessRightStreamingWrite          AccessRight = "streaming:write"
+	    AccessRightBackupRead              AccessRight = "backup:read"
+	    AccessRightBackupWrite             AccessRight = "backup:write"
+	    AccessRightSystemRead              AccessRight = "system:read"
+	    AccessRightSystemWrite             AccessRight = "system:write"
+	    AccessRightTerminalWrite           AccessRight = "terminal:write"
+	)
+
 <a name="AdoptedSensor"></a>
 ## type AdoptedSensor
 
@@ -390,7 +474,7 @@ AssistantModelToolCall is a tool call: which tool with which arguments.
 <a name="AssistantToolContext"></a>
 ## type AssistantToolContext
 
-AssistantToolContext says who is asking and in which language. Passed to every tool call; the host has already enforced AdminOnly and Approval, the fields are information.
+AssistantToolContext says who is asking and in which language. Passed to every tool call; the host has already enforced AdminOnly, Right and Approval, the fields are information.
 
 	type AssistantToolContext struct {
 	    // UserID is the id of the user talking to the assistant.
@@ -479,6 +563,27 @@ Example:
 	    CallAssistantTool(name string, input map[string]any, ctx AssistantToolContext) (AssistantToolResult, error)
 	}
 
+<a name="AssistantToolProviderContext"></a>
+## type AssistantToolProviderContext
+
+AssistantToolProviderContext is an AssistantToolProvider whose tools ask what the user may do. The context of the call goes to PluginAPI.CallerAccess.
+
+Example:
+
+	func (p *MyPlugin) CallAssistantTool(ctx context.Context, name string, input map[string]any, tool sdk.AssistantToolContext) (sdk.AssistantToolResult, error) {
+		cameras, all := p.api.CallerAccess(ctx).Cameras(sdk.AccessRightEventsRead)
+		events, err := p.store.Query(input["from"].(string), input["to"].(string), cameras, all)
+		return sdk.AssistantToolResult{Content: events}, err
+	}
+	
+
+	type AssistantToolProviderContext interface {
+	    // AssistantTools lists the tools this plugin offers, see AssistantToolProvider.
+	    AssistantTools() []AssistantToolSpec
+	    // CallAssistantTool runs one tool, see AssistantToolProvider.
+	    CallAssistantTool(ctx context.Context, name string, input map[string]any, tool AssistantToolContext) (AssistantToolResult, error)
+	}
+
 <a name="AssistantToolReference"></a>
 ## type AssistantToolReference
 
@@ -562,8 +667,11 @@ Example:
 	    InputSchema AssistantToolSchema `msgpack:"inputSchema" json:"inputSchema"`
 	    // Approval makes the user confirm every call before it runs. Set it on anything that changes state.
 	    Approval bool `msgpack:"approval,omitempty" json:"approval,omitempty"`
-	    // AdminOnly hides the tool from users without the admin role.
+	    // AdminOnly hides the tool from users without the admin role. A server from 2.7.0 goes by Right when the tool names one.
 	    AdminOnly bool `msgpack:"adminOnly,omitempty" json:"adminOnly,omitempty"`
+	    // Right hides the tool from users without it. A camera right on one camera is enough, CallAssistantTool then leaves out what CallerAccess does not allow, see AssistantToolProviderContext.
+	    // A tool without Right and AdminOnly is only offered to users who may watch every camera and its recordings.
+	    Right AccessRight `msgpack:"right,omitempty" json:"right,omitempty"`
 	    // TimeoutMs is the time the host waits for CallAssistantTool, in milliseconds. Default 60000.
 	    TimeoutMs int `msgpack:"timeoutMs,omitempty" json:"timeoutMs,omitempty"`
 	    // Lazy offers the tool through tool discovery instead of on every turn. Use for rarely needed tools.
@@ -663,6 +771,37 @@ Example:
 	func NewBasePlugin(logger *Logger, api *PluginAPI, storage *DeviceStorage) BasePlugin
 
 NewBasePlugin builds a BasePlugin value from the constructor arguments. Use it inside your pluginConstructor implementation.
+
+<a name="CallerAccess"></a>
+## type CallerAccess
+
+CallerAccess is what the user behind a call may do. The zero value allows nothing.
+
+Example:
+
+	access := p.api.CallerAccess(ctx)
+	if access.Can(sdk.AccessRightRecordingsRead, clip.CameraID) {
+	    clips = append(clips, clip)
+	}
+	
+
+	type CallerAccess struct {
+	    // contains filtered or unexported fields
+	}
+
+<a name="CallerAccess.Cameras"></a>
+### func \(CallerAccess\) Cameras
+
+	func (a CallerAccess) Cameras(right AccessRight) (ids []string, all bool)
+
+Cameras returns the IDs of the cameras the user has a camera right on, or all when the right covers every camera.
+
+<a name="CallerAccess.Can"></a>
+### func \(CallerAccess\) Can
+
+	func (a CallerAccess) Can(right AccessRight, cameraID string) bool
+
+Can reports whether the user has a right, a camera right on the given camera. A right that counts for the whole server takes an empty cameraID.
 
 <a name="ClassifierDetectionInterface"></a>
 ## type ClassifierDetectionInterface
@@ -935,6 +1074,43 @@ LicensePlateDetectionResponse is the result of a license plate detection run.
 	    Detected bool `msgpack:"detected" json:"detected"`
 	    // Detections are the detected plates with their OCR text.
 	    Detections []LicensePlateDetection `msgpack:"detections" json:"detections"`
+	}
+
+<a name="MethodAccess"></a>
+## type MethodAccess
+
+MethodAccess is the right a user needs to call a method of the plugin. A camera right also needs CameraArg or Filters, otherwise the method stays with administrators.
+
+	type MethodAccess struct {
+	    // Right is the right a user needs.
+	    Right AccessRight `msgpack:"right" json:"right"`
+	    // CameraArg is the position of the argument with the camera ID, the context not counted. The host checks the right on that camera before the method runs.
+	    CameraArg *int `msgpack:"cameraArg,omitempty" json:"cameraArg,omitempty"`
+	    // Filters means the method spans several cameras and leaves out what CallerAccess does not allow. The host only checks that the user has the right on one of them.
+	    Filters bool `msgpack:"filters,omitempty" json:"filters,omitempty"`
+	    // LogArgs holds names for the arguments the audit log keeps with the call, by position, the context not counted. An empty name leaves one out, a list is kept as its length. Never name a secret.
+	    LogArgs []string `msgpack:"logArgs,omitempty" json:"logArgs,omitempty"`
+	}
+
+<a name="MethodAccessProvider"></a>
+## type MethodAccessProvider
+
+MethodAccessProvider is implemented by a plugin that opens methods to users who are not administrators. Without it only administrators, the server and other plugins call the plugin.
+
+Example:
+
+	func (p *MyPlugin) MethodAccess() map[string]sdk.MethodAccess {
+	    return map[string]sdk.MethodAccess{
+	        "getClip":   {Right: sdk.AccessRightRecordingsRead, CameraArg: sdk.Int(0)},
+	        "listClips": {Right: sdk.AccessRightRecordingsRead, Filters: true},
+	    }
+	}
+	
+
+	type MethodAccessProvider interface {
+	    // MethodAccess returns the right each open method needs, by method name on
+	    // the wire.
+	    MethodAccess() map[string]MethodAccess
 	}
 
 <a name="MotionDetectionInterface"></a>
@@ -1417,6 +1593,13 @@ Example:
 	    StoragePath string
 	    // contains filtered or unexported fields
 	}
+
+<a name="PluginAPI.CallerAccess"></a>
+### func \(\*PluginAPI\) CallerAccess
+
+	func (a *PluginAPI) CallerAccess(ctx context.Context) CallerAccess
+
+CallerAccess returns what the user behind the call of ctx may do. An administrator, the server and other plugins may do everything.
 
 <a name="PluginAssignments"></a>
 ## type PluginAssignments

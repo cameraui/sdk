@@ -1,3 +1,4 @@
+export * from './access.js';
 export * from './api.js';
 export * from './assistant-models.js';
 export * from './assistant.js';

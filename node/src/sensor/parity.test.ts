@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { EVENT_TRIGGER_TYPES } from '../camera/events.js';
+import { ACCESS_AREAS, INTERFACE_METHODS } from '../internal/access-areas.js';
+import { CAMERA_RIGHTS, SERVER_RIGHTS } from '../plugin/access.js';
 import { PROTOCOL_LEVEL } from '../plugin/contract.js';
 import { SensorCategory, SensorType } from './base.js';
 import { BASE_AUDIO_LABELS } from './audio.js';
@@ -80,6 +82,45 @@ describe('cross-SDK parity', () => {
     expect([...pythonLiteral].sort()).toEqual([...EVENT_TRIGGER_TYPES].sort());
     expect([...goValues].sort()).toEqual([...EVENT_TRIGGER_TYPES].sort());
     expect(goList.size).toBe(EVENT_TRIGGER_TYPES.length);
+  });
+
+  it.each([
+    ['Camera', CAMERA_RIGHTS],
+    ['Server', SERVER_RIGHTS],
+  ])('%s rights match across node, python and go', (scope, rights) => {
+    const python = values(block(read('python/camera_ui_sdk/plugin/access.py'), new RegExp(`${scope}Right = Literal\\[([\\s\\S]*?)\\n\\]`)), /"([^"]+)"/g);
+    const goSource = read('go/plugin_access.go');
+    const goNames = new Map([...goSource.matchAll(/^\t(AccessRight\w+)\s+AccessRight = "([^"]+)"$/gm)].map((match) => [match[1], match[2]]));
+    const go = [...values(block(goSource, new RegExp(`var ${scope}Rights = \\[\\]AccessRight\\{([\\s\\S]*?)\\n\\}`)), /(AccessRight\w+)/g)].map((name) =>
+      goNames.get(name),
+    );
+
+    expect([...python]).toEqual([...rights]);
+    expect(go).toEqual([...rights]);
+  });
+
+  it('INTERFACE_METHODS match across node, python and go and exist on the interfaces', () => {
+    const python = block(read('python/camera_ui_sdk/internal/interface_methods.py'), /INTERFACE_METHODS[^=]*= \{([\s\S]*?)\n\}/);
+    const go = block(read('go/access_gate.go'), /var interfaceMethods = map\[string\]AccessRight\{([\s\S]*?)\n\}/);
+    const goRights = new Map([...read('go/plugin_access.go').matchAll(/^\t(AccessRight\w+)\s+AccessRight = "([^"]+)"$/gm)].map((match) => [match[1], match[2]]));
+    const declared = values(read('node/src/plugin/interfaces.ts') + read('node/src/plugin/oauth.ts'), /^\s{2}(\w+)\??\(/gm);
+
+    expect(Object.fromEntries([...python.matchAll(/"([^"]+)": "([^"]+)"/g)].map((match) => [match[1], match[2]]))).toEqual(INTERFACE_METHODS);
+    expect(Object.fromEntries([...go.matchAll(/"([^"]+)":\s+(\w+)/g)].map((match) => [match[1], goRights.get(match[2])]))).toEqual(INTERFACE_METHODS);
+    expect(Object.keys(INTERFACE_METHODS).filter((method) => !declared.has(method))).toEqual([]);
+  });
+
+  it('every access area belongs to one scope and stands after the area it requires', () => {
+    const areaOf = (right: string) => right.split(':')[0] as keyof typeof ACCESS_AREAS;
+    const inBoth = CAMERA_RIGHTS.filter((right) => SERVER_RIGHTS.some((other) => areaOf(other) === areaOf(right)));
+    const order = Object.keys(ACCESS_AREAS);
+    const early = order.filter((area) => {
+      const { requires } = ACCESS_AREAS[area as keyof typeof ACCESS_AREAS];
+      return requires && order.indexOf(areaOf(requires)) >= order.indexOf(area);
+    });
+
+    expect(inBoth).toEqual([]);
+    expect(early).toEqual([]);
   });
 
   it('PluginAssignments keys match across node, python and go', () => {

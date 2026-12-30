@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 if TYPE_CHECKING:
     from ..manager import CoreManager, DeviceManager, DownloadManager, NotificationManager, SensorManager
+    from .access import CallerAccess
 
 APIListener = Callable[[], None] | Callable[[], Awaitable[None]]
 """Listener for plugin lifecycle events. Coroutine functions are awaited."""
@@ -67,6 +68,16 @@ class PluginAPI(Protocol):
     @property
     def storagePath(self) -> str:
         """Absolute path to the plugin's writable storage directory, created and cleaned up by the host."""
+        ...
+
+    def callerAccess(self) -> CallerAccess:
+        """Returns what the user behind the current call may do. An administrator, the server and other plugins may do everything. Read it before the first ``await`` of the method.
+
+        Servers older than 2.7.0 do not have it.
+
+        Returns:
+            The access of the caller.
+        """
         ...
 
     def on(self, event: API_EVENT, f: APIListener) -> Any:

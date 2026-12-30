@@ -20,6 +20,7 @@ from ..sensor.audio import AudioFrameData
 from ..sensor.clip import ClipEmbedding
 from ..sensor.motion import VideoFrameData
 from ..sensor.segmenter import ObjectMask
+from .access import MethodAccess
 from .api import PluginAPI
 from .assistant import AssistantToolProvider
 
@@ -231,6 +232,22 @@ class BasePlugin(ABC, Generic[StorageT]):
     def storage_schema(self) -> list[JsonSchema]:
         """Override to register a JSON schema for the plugin-level settings form rendered in the UI. Default: no schema."""
         return []
+
+    @property
+    def method_access(self) -> dict[str, MethodAccess]:
+        """Override to open methods of the plugin to users who are not administrators, by method name. Default: only administrators, the server and other plugins call the plugin.
+
+        Example:
+            ```python
+            @property
+            def method_access(self) -> dict[str, MethodAccess]:
+                return {
+                    "getClip": {"right": "recordings:read", "cameraArg": 0},
+                    "listClips": {"right": "recordings:read", "filters": True},
+                }
+            ```
+        """
+        return {}
 
     @abstractmethod
     async def configureCameras(self, cameras: list[CameraDevice]) -> None:

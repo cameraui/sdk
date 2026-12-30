@@ -1,5 +1,14 @@
 from __future__ import annotations
 
+from .access import (
+    CAMERA_RIGHTS,
+    SERVER_RIGHTS,
+    AccessRight,
+    CallerAccess,
+    CameraRight,
+    MethodAccess,
+    ServerRight,
+)
 from .api import API_EVENT, APIListener, PluginAPI
 from .assistant import (
     AssistantToolArrayProperty,
@@ -104,6 +113,13 @@ from .oauth import (
 )
 
 __all__ = [
+    "CAMERA_RIGHTS",
+    "SERVER_RIGHTS",
+    "AccessRight",
+    "CallerAccess",
+    "CameraRight",
+    "MethodAccess",
+    "ServerRight",
     "AssistantModelChunk",
     "AssistantModelContent",
     "AssistantModelContext",

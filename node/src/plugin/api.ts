@@ -1,4 +1,5 @@
 import type { CoreManager, DeviceManager, DownloadManager, NotificationManager, SensorManager } from '../manager/index.js';
+import type { CallerAccess } from './access.js';
 
 /**
  * Lifecycle events emitted on the PluginAPI EventEmitter. Plugins subscribe
@@ -40,6 +41,17 @@ export interface PluginAPI {
   readonly notificationManager: NotificationManager;
   /** Absolute path to the plugin's writable storage directory, created and cleaned up by the host. */
   readonly storagePath: string;
+
+  /**
+   * Returns what the user behind the current call may do. An administrator, the
+   * server and other plugins may do everything. Read it before the first `await`
+   * of the method.
+   *
+   * Servers older than 2.7.0 do not have it.
+   *
+   * @returns The access of the caller.
+   */
+  callerAccess(): CallerAccess;
 
   /** Subscribe to a lifecycle event. Returns `this` for chaining. */
   on(event: API_EVENT, listener: () => void): this;

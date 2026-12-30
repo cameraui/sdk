@@ -74,7 +74,8 @@ export interface Notification {
   /** Plugin-specific context (cameraId, eventId, plugin-defined keys), string values only. */
   data?: Record<string, string>;
   /**
-   * Restricts delivery to users with the master or admin role. Use it for
+   * Restricts delivery to admins, and to users with the right
+   * `system_notifications:read` when `data` names no camera. Use it for
    * operational alerts (camera offline, disk full, plugin failures) so they
    * don't reach guests the instance is merely shared with. Defaults to `false`.
    */

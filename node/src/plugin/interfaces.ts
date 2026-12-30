@@ -10,6 +10,7 @@ import type { LicensePlateDetection } from '../sensor/licensePlate.js';
 import type { ObjectMask } from '../sensor/segmenter.js';
 import type { DeviceStorage, JsonSchema, JsonSchemaWithoutCallbacks } from '../storage/index.js';
 import type { LoggerService } from '../types.js';
+import type { MethodAccess } from './access.js';
 import type { PluginAPI } from './api.js';
 import type { AssistantToolProvider } from './assistant.js';
 import type { NotifierInterface } from './notifier.js';
@@ -176,6 +177,25 @@ export abstract class BasePlugin<T extends Record<string, any> = Record<string, 
   /** Override to register a JSON schema for the plugin-level settings form rendered in the UI. Default: no schema. */
   get storageSchema(): JsonSchema[] {
     return [];
+  }
+
+  /**
+   * Override to open methods of the plugin to users who are not administrators,
+   * by method name. Default: only administrators, the server and other plugins
+   * call the plugin.
+   *
+   * @example
+   * ```ts
+   * get methodAccess(): Record<string, MethodAccess> {
+   *   return {
+   *     getClip: { right: 'recordings:read', cameraArg: 0 },
+   *     listClips: { right: 'recordings:read', filters: true },
+   *   };
+   * }
+   * ```
+   */
+  get methodAccess(): Record<string, MethodAccess> {
+    return {};
   }
 
   /**

@@ -7,6 +7,7 @@ if TYPE_CHECKING:
     from .camera_enums import CameraFrameWorkerDecoder, FrameType
     from .camera_wire import DetectionEventMessage
     from .event_emitter import AsyncEventEmitter
+    from .interface_methods import INTERFACE_METHODS
     from .manager_rpc import ConnectionStatus, DiscoveredCameraWithState
     from .property_check import check_property_write, check_sensor_write
     from .sensor_rpc import (
@@ -26,6 +27,7 @@ if TYPE_CHECKING:
     from .write_lane import WRITE_CALL_TIMEOUT_MS, WRITE_CONCURRENCY
 
 __all__ = [
+    "INTERFACE_METHODS",
     "AsyncEventEmitter",
     "ConnectionStatus",
     "DiscoveredCameraWithState",
@@ -54,6 +56,7 @@ __all__ = [
 
 # resolved lazily to avoid circular imports during SDK bootstrap
 _LAZY: dict[str, tuple[str, str]] = {
+    "INTERFACE_METHODS": (".interface_methods", "INTERFACE_METHODS"),
     "AsyncEventEmitter": (".event_emitter", "AsyncEventEmitter"),
     "ConnectionStatus": (".manager_rpc", "ConnectionStatus"),
     "DiscoveredCameraWithState": (".manager_rpc", "DiscoveredCameraWithState"),

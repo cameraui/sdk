@@ -415,6 +415,16 @@ func (cm *CoreManager) ConnectToPlugin(pluginName string) (*pluginProxy, error) 
 	return pp, nil
 }
 
+func (cm *CoreManager) callerAccess(ctx context.Context, userID, access string) (map[string]any, error) {
+	var answer struct {
+		Rights map[string]any `msgpack:"rights"`
+	}
+	if err := cm.InvokeInto(ctx, &answer, "getCallerAccess", userID, access); err != nil {
+		return nil, err
+	}
+	return answer.Rights, nil
+}
+
 func (cm *CoreManager) init() error {
 	ns := getCoreManagerNamespaces()
 	unsub, err := cm.client.Subscribe(ns.CoreManagerSubject, func(data []byte) {

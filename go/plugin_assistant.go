@@ -1,5 +1,7 @@
 package sdk
 
+import "context"
+
 // AssistantToolProperty is the property schema of a tool input: the JSON
 // Schema draft-07 subset every supported model provider accepts unchanged.
 // Fill the fields that apply to Type, the rest stay empty.
@@ -70,8 +72,11 @@ type AssistantToolSpec struct {
 	InputSchema AssistantToolSchema `msgpack:"inputSchema" json:"inputSchema"`
 	// Approval makes the user confirm every call before it runs. Set it on anything that changes state.
 	Approval bool `msgpack:"approval,omitempty" json:"approval,omitempty"`
-	// AdminOnly hides the tool from users without the admin role.
+	// AdminOnly hides the tool from users without the admin role. A server from 2.7.0 goes by Right when the tool names one.
 	AdminOnly bool `msgpack:"adminOnly,omitempty" json:"adminOnly,omitempty"`
+	// Right hides the tool from users without it. A camera right on one camera is enough, CallAssistantTool then leaves out what CallerAccess does not allow, see AssistantToolProviderContext.
+	// A tool without Right and AdminOnly is only offered to users who may watch every camera and its recordings.
+	Right AccessRight `msgpack:"right,omitempty" json:"right,omitempty"`
 	// TimeoutMs is the time the host waits for CallAssistantTool, in milliseconds. Default 60000.
 	TimeoutMs int `msgpack:"timeoutMs,omitempty" json:"timeoutMs,omitempty"`
 	// Lazy offers the tool through tool discovery instead of on every turn. Use for rarely needed tools.
@@ -79,8 +84,8 @@ type AssistantToolSpec struct {
 }
 
 // AssistantToolContext says who is asking and in which language. Passed to
-// every tool call; the host has already enforced AdminOnly and Approval, the
-// fields are information.
+// every tool call; the host has already enforced AdminOnly, Right and Approval,
+// the fields are information.
 type AssistantToolContext struct {
 	// UserID is the id of the user talking to the assistant.
 	UserID string `msgpack:"userId" json:"userId"`
@@ -164,4 +169,21 @@ type AssistantToolProvider interface {
 	// schema, the host does not. Returns text, JSON or images for the model,
 	// or an Error it may repair.
 	CallAssistantTool(name string, input map[string]any, ctx AssistantToolContext) (AssistantToolResult, error)
+}
+
+// AssistantToolProviderContext is an AssistantToolProvider whose tools ask
+// what the user may do. The context of the call goes to PluginAPI.CallerAccess.
+//
+// Example:
+//
+//	func (p *MyPlugin) CallAssistantTool(ctx context.Context, name string, input map[string]any, tool sdk.AssistantToolContext) (sdk.AssistantToolResult, error) {
+//		cameras, all := p.api.CallerAccess(ctx).Cameras(sdk.AccessRightEventsRead)
+//		events, err := p.store.Query(input["from"].(string), input["to"].(string), cameras, all)
+//		return sdk.AssistantToolResult{Content: events}, err
+//	}
+type AssistantToolProviderContext interface {
+	// AssistantTools lists the tools this plugin offers, see AssistantToolProvider.
+	AssistantTools() []AssistantToolSpec
+	// CallAssistantTool runs one tool, see AssistantToolProvider.
+	CallAssistantTool(ctx context.Context, name string, input map[string]any, tool AssistantToolContext) (AssistantToolResult, error)
 }

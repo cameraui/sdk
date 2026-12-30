@@ -1,3 +1,4 @@
+export * from './access-areas.js';
 export * from './contract-validators.js';
 export * from './manager-rpc.js';
 export * from './shared-utils.js';

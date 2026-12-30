@@ -79,6 +79,7 @@ type pluginRuntime struct {
 	deviceManager     *DeviceManager
 	sensorManager     *SensorManager
 	storageController *StorageController
+	accessGate        *accessGate
 }
 
 func newPluginRuntime(constructor pluginConstructor, client *rpc.Client, namespaces *pluginNamespaces, logger *Logger) *pluginRuntime {
@@ -368,7 +369,7 @@ func (r *pluginRuntime) sendReady(resume bool) error {
 }
 
 func (r *pluginRuntime) sendStarted(resumed bool) error {
-	return r.send(&processResponse{Type: string(PluginStatusStarted), RunID: r.attachedRun, Resumed: resumed})
+	return r.send(&processResponse{Type: string(PluginStatusStarted), RunID: r.attachedRun, Resumed: resumed, MethodAccess: r.accessGate.methods})
 }
 
 func (r *pluginRuntime) sendError(message, code string) error {
@@ -425,7 +426,8 @@ func (r *pluginRuntime) startPlugin(load *processLoadMessage) error {
 	r.storageController = newStorageController(client, r.persistence, &pluginInfo, logger)
 	r.sensorManager = newSensorManager(client, r.storageController, &pluginInfo, logger)
 
-	r.api = newPluginAPI(r.coreManager, r.deviceManager, r.sensorManager, downloadManager, notificationManager, r.storageController, storagePath)
+	r.accessGate = newAccessGate(r.coreManager.callerAccess, logger)
+	r.api = newPluginAPI(r.coreManager, r.deviceManager, r.sensorManager, downloadManager, notificationManager, r.storageController, r.accessGate, storagePath)
 	r.deviceManager.setAPI(r.api, r.storageController)
 
 	pluginStorage, err := r.storageController.createStorage("plugin")
@@ -442,7 +444,8 @@ func (r *pluginRuntime) startPlugin(load *processLoadMessage) error {
 		}
 	}
 
-	r.cleanupRPC, err = registerHandler(client, r.namespaces.PluginChildRPC, r.plugin)
+	r.accessGate.declare(r.plugin)
+	r.cleanupRPC, err = registerHandler(client, r.namespaces.PluginChildRPC, r.plugin, rpc.WithAuthorize(r.accessGate.authorize))
 	if err != nil {
 		return fmt.Errorf("failed to register handler: %w", err)
 	}

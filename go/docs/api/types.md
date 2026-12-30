@@ -148,6 +148,34 @@ Shared utility types: the `Logger` interface every plugin and camera exposes, th
 	    "scream", "cat", "car_alarm", "smoke_alarm",
 	}
 
+<a name="CameraRights"></a>CameraRights is every right an administrator can give for single cameras.
+
+	var CameraRights = []AccessRight{
+	    AccessRightLiveRead,
+	    AccessRightTalkWrite,
+	    AccessRightPtzWrite,
+	    AccessRightControlsRead,
+	    AccessRightControlsWrite,
+	    AccessRightLocksRead,
+	    AccessRightLocksWrite,
+	    AccessRightPrivacyWrite,
+	    AccessRightEventsRead,
+	    AccessRightEventsWrite,
+	    AccessRightRecordingsRead,
+	    AccessRightRecordingsWrite,
+	    AccessRightExportWrite,
+	    AccessRightDeleteWrite,
+	    AccessRightAnalysisRead,
+	    AccessRightSharesRead,
+	    AccessRightSharesWrite,
+	    AccessRightSettingsRead,
+	    AccessRightSettingsWrite,
+	    AccessRightSourcesRead,
+	    AccessRightSourcesWrite,
+	    AccessRightCamerasRead,
+	    AccessRightCamerasWrite,
+	}
+
 <a name="DetectionAttributes"></a>DetectionAttributes lists the built\-in detection attribute types.
 
 	var DetectionAttributes = []string{"face", "license_plate"}
@@ -194,6 +222,55 @@ Shared utility types: the `Logger` interface every plugin and camera exposes, th
 <a name="ObjectDetectionLabels"></a>ObjectDetectionLabels lists the object\-detection labels the detector groups its classes into.
 
 	var ObjectDetectionLabels = []string{"person", "vehicle", "animal"}
+
+<a name="ServerRights"></a>ServerRights is every right that counts for the whole server.
+
+	var ServerRights = []AccessRight{
+	    AccessRightSensorsRead,
+	    AccessRightSensorsWrite,
+	    AccessRightRoomsWrite,
+	    AccessRightFacesRead,
+	    AccessRightFacesWrite,
+	    AccessRightAlertsRead,
+	    AccessRightAlertsWrite,
+	    AccessRightAutomationsRead,
+	    AccessRightAutomationsWrite,
+	    AccessRightAutomationsRunWrite,
+	    AccessRightAssistantWrite,
+	    AccessRightAssistantSettingsRead,
+	    AccessRightAssistantSettingsWrite,
+	    AccessRightSystemNotificationsRead,
+	    AccessRightRecordingSettingsRead,
+	    AccessRightRecordingSettingsWrite,
+	    AccessRightCastWrite,
+	    AccessRightUsersRead,
+	    AccessRightUsersWrite,
+	    AccessRightAuditRead,
+	    AccessRightMetricsRead,
+	    AccessRightLogsRead,
+	    AccessRightLogsWrite,
+	    AccessRightTrainingRead,
+	    AccessRightTrainingWrite,
+	    AccessRightMqttRead,
+	    AccessRightMqttWrite,
+	    AccessRightInstancesRead,
+	    AccessRightInstancesWrite,
+	    AccessRightPluginsRead,
+	    AccessRightPluginsWrite,
+	    AccessRightUpdatesRead,
+	    AccessRightUpdatesWrite,
+	    AccessRightWorkersRead,
+	    AccessRightWorkersWrite,
+	    AccessRightRemoteRead,
+	    AccessRightRemoteWrite,
+	    AccessRightStreamingRead,
+	    AccessRightStreamingWrite,
+	    AccessRightBackupRead,
+	    AccessRightBackupWrite,
+	    AccessRightSystemRead,
+	    AccessRightSystemWrite,
+	    AccessRightTerminalWrite,
+	}
 
 <a name="Bool"></a>
 ## func Bool

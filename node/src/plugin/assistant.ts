@@ -1,3 +1,5 @@
+import type { AccessRight } from './access.js';
+
 /**
  * Property schema of a tool input: the JSON Schema draft-07 subset every
  * supported model provider accepts unchanged.
@@ -97,8 +99,13 @@ export interface AssistantToolSpec {
   inputSchema: AssistantToolSchema;
   /** The user confirms every call before it runs. Set it on anything that changes state. */
   approval?: boolean;
-  /** Hidden from users without the admin role. */
+  /** Hidden from users without the admin role. A server from 2.7.0 goes by `right` when the tool names one. */
   adminOnly?: boolean;
+  /**
+   * Hidden from users without this right. A camera right on one camera is enough, `callAssistantTool` then leaves out what `callerAccess()` does not allow.
+   * A tool without `right` and `adminOnly` is only offered to users who may watch every camera and its recordings.
+   */
+  right?: AccessRight;
   /** Time the host waits for `callAssistantTool`, in milliseconds. Default 60000. */
   timeoutMs?: number;
   /** Offered through tool discovery instead of on every turn. Use for rarely needed tools. */
@@ -107,7 +114,8 @@ export interface AssistantToolSpec {
 
 /**
  * Who is asking and in which language. Passed to every tool call; the host has
- * already enforced `adminOnly` and `approval`, the fields are information.
+ * already enforced `adminOnly`, `right` and `approval`, the fields are
+ * information.
  */
 export interface AssistantToolContext {
   /** ID of the user talking to the assistant. */
