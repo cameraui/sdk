@@ -11,6 +11,7 @@ import type {
   CameraType,
   PlaybackSource,
   StreamingRole,
+  StreamingSource,
   VideoCodec,
   VideoStreamingMode,
 } from './enums.js';
@@ -111,8 +112,8 @@ export type CameraConfig = BaseCameraConfig & {
 export interface CameraUiSettings {
   /** Preferred streaming method. */
   streamingMode: VideoStreamingMode;
-  /** Preferred stream quality. */
-  streamingSource: StreamingRole;
+  /** Live view quality. Auto lowers it while the connection is too slow. */
+  streamingSource: StreamingSource;
   /** Recorded playback quality. Auto picks the best tier with footage and may switch at coverage edges. */
   playbackSource: PlaybackSource;
   /** When the live stream runs: continuously, only during activity, or on demand. */

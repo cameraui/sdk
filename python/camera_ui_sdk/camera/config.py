@@ -17,6 +17,7 @@ from .enums import (
     CameraType,
     PlaybackSource,
     StreamingRole,
+    StreamingSource,
     VideoCodec,
     VideoStreamingMode,
 )
@@ -148,8 +149,8 @@ class CameraUiSettings(TypedDict):
 
     streamingMode: VideoStreamingMode
     """Preferred streaming method."""
-    streamingSource: StreamingRole
-    """Preferred stream quality."""
+    streamingSource: StreamingSource
+    """Live view quality. Auto lowers it while the connection is too slow."""
     playbackSource: PlaybackSource
     """Recorded playback quality. Auto picks the best tier with footage and may switch at coverage edges."""
     activityMode: CameraActivityMode

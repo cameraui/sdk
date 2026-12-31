@@ -34,6 +34,9 @@ export type CameraRole = 'high-resolution' | 'mid-resolution' | 'low-resolution'
 /** Streaming roles (excludes snapshot). */
 export type StreamingRole = Exclude<CameraRole, 'snapshot'>;
 
+/** Live view quality selection: a fixed source, or automatic choice by what the connection carries. */
+export type StreamingSource = 'auto' | StreamingRole;
+
 /** Recorded playback quality selection: a fixed tier, or automatic tier choice from the recorded coverage. */
 export type PlaybackSource = 'auto' | 'high' | 'mid' | 'low';
 

@@ -1016,8 +1016,9 @@ CameraUiSettings is UI display settings for a camera.
 	type CameraUiSettings struct {
 	    // StreamingMode is the preferred streaming method.
 	    StreamingMode VideoStreamingMode `msgpack:"streamingMode" json:"streamingMode"`
-	    // StreamingSource is the preferred stream quality.
-	    StreamingSource StreamingRole `msgpack:"streamingSource" json:"streamingSource"`
+	    // StreamingSource is the live view quality. Auto lowers it while the
+	    // connection is too slow.
+	    StreamingSource StreamingSource `msgpack:"streamingSource" json:"streamingSource"`
 	    // PlaybackSource is the recorded playback quality. Auto picks the best
 	    // tier with footage and may switch at coverage edges.
 	    PlaybackSource PlaybackSource `msgpack:"playbackSource" json:"playbackSource"`
@@ -1807,6 +1808,22 @@ StreamingRole is the resolution role for live streaming \(excludes snapshot\).
 	    StreamingRoleHighRes StreamingRole = "high-resolution"
 	    StreamingRoleMidRes  StreamingRole = "mid-resolution"
 	    StreamingRoleLowRes  StreamingRole = "low-resolution"
+	)
+
+<a name="StreamingSource"></a>
+## type StreamingSource
+
+StreamingSource is the live view quality selection: a fixed source, or automatic choice by what the connection carries.
+
+	type StreamingSource string
+
+<a name="StreamingSourceAuto"></a>
+
+	const (
+	    StreamingSourceAuto    StreamingSource = "auto"
+	    StreamingSourceHighRes StreamingSource = "high-resolution"
+	    StreamingSourceMidRes  StreamingSource = "mid-resolution"
+	    StreamingSourceLowRes  StreamingSource = "low-resolution"
 	)
 
 <a name="TalkbackInterface"></a>

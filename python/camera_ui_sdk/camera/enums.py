@@ -32,6 +32,9 @@ Used to identify different quality streams from the same camera.
 StreamingRole = Literal["high-resolution", "mid-resolution", "low-resolution"]
 """Streaming roles (excludes snapshot)."""
 
+StreamingSource = Literal["auto", "high-resolution", "mid-resolution", "low-resolution"]
+"""Live view quality selection: a fixed source, or automatic choice by what the connection carries."""
+
 PlaybackSource = Literal["auto", "high", "mid", "low"]
 """Recorded playback quality selection: a fixed tier, or automatic tier choice from the recorded coverage."""
 

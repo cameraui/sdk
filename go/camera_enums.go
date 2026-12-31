@@ -40,6 +40,17 @@ const (
 	StreamingRoleLowRes  StreamingRole = "low-resolution"
 )
 
+// StreamingSource is the live view quality selection: a fixed source, or
+// automatic choice by what the connection carries.
+type StreamingSource string
+
+const (
+	StreamingSourceAuto    StreamingSource = "auto"
+	StreamingSourceHighRes StreamingSource = "high-resolution"
+	StreamingSourceMidRes  StreamingSource = "mid-resolution"
+	StreamingSourceLowRes  StreamingSource = "low-resolution"
+)
+
 // PlaybackSource is the recorded playback quality selection: a fixed tier,
 // or automatic tier choice from the recorded coverage.
 type PlaybackSource string

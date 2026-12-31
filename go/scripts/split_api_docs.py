@@ -153,6 +153,7 @@ BUCKETS: dict[str, str] = {
     "StreamingInterface": "camera",
     "TalkbackInterface": "camera",
     "StreamingRole": "camera",
+    "StreamingSource": "camera",
     "VideoStreamingMode": "camera",
     "PlaybackSource": "camera",
     "StreamUrls": "camera",
