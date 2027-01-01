@@ -1,6 +1,6 @@
 {
   "name": "@camera.ui/sdk",
-  "version": "1.5.10",
+  "version": "1.5.11",
   "description": "camera.ui sdk",
   "exports": {
     ".": {
