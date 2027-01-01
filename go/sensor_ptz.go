@@ -11,6 +11,7 @@ const (
 	PTZCapabilityPresets          PTZCapability = "presets"          // Camera supports named position presets
 	PTZCapabilityHome             PTZCapability = "home"             // Camera supports a home position
 	PTZCapabilityRelativeMove     PTZCapability = "relativeMove"     // Camera executes relative displacement moves
+	PTZCapabilityStepMove         PTZCapability = "stepMove"         // Camera turns one fixed step per relative move, whatever displacement was asked for. Set it together with PTZCapabilityRelativeMove
 	PTZCapabilityAbsolutePosition PTZCapability = "absolutePosition" // Camera accepts absolute position writes via `setPosition()`
 	PTZCapabilityVelocityControl  PTZCapability = "velocityControl"  // Camera accepts continuous-move commands via `setVelocity()`
 )

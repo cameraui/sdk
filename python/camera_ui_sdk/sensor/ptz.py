@@ -27,6 +27,8 @@ class PTZCapability(StrEnum):
     """Camera supports a home position."""
     RelativeMove = "relativeMove"
     """Camera executes relative displacement moves."""
+    StepMove = "stepMove"
+    """Camera turns one fixed step per relative move, whatever displacement was asked for. Set it together with `RelativeMove`."""
     AbsolutePosition = "absolutePosition"
     """Camera accepts absolute position writes via `setPosition()`."""
     VelocityControl = "velocityControl"

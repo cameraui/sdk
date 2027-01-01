@@ -19,6 +19,7 @@ from .detection import (
     AlertZone,
     AlertZoneMatch,
     AudioDetectionSettings,
+    AutotrackZone,
     CameraDetectionSettings,
     CameraZones,
     DetectionLine,
@@ -167,6 +168,7 @@ __all__ = [
     # Detection
     "AlertZone",
     "AlertZoneMatch",
+    "AutotrackZone",
     "CameraZones",
     "MotionZone",
     "ObjectZone",

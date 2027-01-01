@@ -68,6 +68,8 @@ type CameraZones struct {
 	Privacy []PrivacyZone `msgpack:"privacy" json:"privacy"`
 	// Alert holds the zones that set which object types notify from where.
 	Alert []AlertZone `msgpack:"alert" json:"alert"`
+	// Autotrack holds the zones that set where the camera starts to follow an object.
+	Autotrack []AutotrackZone `msgpack:"autotrack" json:"autotrack"`
 	// Lines holds the lines that report objects crossing them.
 	Lines []DetectionLine `msgpack:"lines" json:"lines"`
 }
@@ -102,6 +104,20 @@ type AlertZone struct {
 	Plates *[]string `msgpack:"plates,omitempty" json:"plates,omitempty"`
 	// Match decides when an object counts as inside. Default: contain.
 	Match AlertZoneMatch `msgpack:"match" json:"match"`
+	// Color is the zone display color (hex).
+	Color string `msgpack:"color" json:"color"`
+}
+
+// AutotrackZone is a polygon zone drawn on the picture of the home position:
+// an object standing inside (bottom center of its box) is followed, also when
+// it leaves the zone. Only cameras with a home position use these zones.
+type AutotrackZone struct {
+	// Name is the zone display name.
+	Name string `msgpack:"name" json:"name"`
+	// Points are the polygon points (0-100 percentage coordinates).
+	Points []Point `msgpack:"points" json:"points"`
+	// Labels are the labels to follow from inside this zone (empty = every label is followed).
+	Labels []DetectionLabel `msgpack:"labels" json:"labels"`
 	// Color is the zone display color (hex).
 	Color string `msgpack:"color" json:"color"`
 }
@@ -223,10 +239,8 @@ type CameraDetectionSettings struct {
 type PtzAutotrackSettings struct {
 	// Enabled toggles PTZ autotracking.
 	Enabled bool `msgpack:"enabled" json:"enabled"`
-	// TargetLabels are the object labels to track (e.g. "person", "vehicle").
+	// TargetLabels are the object labels to track (e.g. "person", "vehicle") while the camera has no autotrack zone.
 	TargetLabels []string `msgpack:"targetLabels" json:"targetLabels"`
-	// MinConfidence is the minimum detection confidence to track (0.3 - 1.0).
-	MinConfidence float64 `msgpack:"minConfidence" json:"minConfidence"`
 	// TriggerDeadZone is the dead zone around frame center (0 - 0.3).
 	// No motor command is issued while the target is inside this zone.
 	TriggerDeadZone float64 `msgpack:"triggerDeadZone" json:"triggerDeadZone"`
@@ -242,15 +256,10 @@ type PtzAutotrackSettings struct {
 	// camera stops short of the target, raise it if it overshoots.
 	PanRate float64 `msgpack:"panRate" json:"panRate"`
 	// ReturnToHome enables returning to the home position when no target is found for HomeWaitMs.
+	// With an autotrack zone the camera always returns.
 	ReturnToHome bool `msgpack:"returnToHome" json:"returnToHome"`
 	// HomeWaitMs is how long to wait (ms) without a target before returning home.
 	HomeWaitMs int `msgpack:"homeWaitMs" json:"homeWaitMs"`
-	// MinTargetSize is the smallest target to start following, as a fraction of
-	// the frame height (0 - 0.5). 0 disables the limit.
-	MinTargetSize *float64 `msgpack:"minTargetSize,omitempty" json:"minTargetSize,omitempty"`
-	// MaxTargetSize is the largest target to keep following, as a fraction of the
-	// frame height (0 - 1). Above it the camera holds its position. 0 disables the limit.
-	MaxTargetSize *float64 `msgpack:"maxTargetSize,omitempty" json:"maxTargetSize,omitempty"`
 	// ActiveHours are the hours the camera is allowed to follow. Outside them
 	// autotracking rests.
 	ActiveHours *TimeWindow `msgpack:"activeHours,omitempty" json:"activeHours,omitempty"`

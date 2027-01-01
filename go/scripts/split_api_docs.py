@@ -126,6 +126,7 @@ BUCKETS: dict[str, str] = {
     "ObjectZone": "camera",
     "AlertZone": "camera",
     "AlertZoneMatch": "camera",
+    "AutotrackZone": "camera",
     "PrivacyZone": "camera",
     "PrivacyFallback": "camera",
     "ZoneLabel": "camera",

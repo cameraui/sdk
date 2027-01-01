@@ -18,6 +18,8 @@ export enum PTZCapability {
   Home = 'home',
   /** Camera executes relative displacement moves. */
   RelativeMove = 'relativeMove',
+  /** Camera turns one fixed step per relative move, whatever displacement was asked for. Set it together with `RelativeMove`. */
+  StepMove = 'stepMove',
   /** Camera accepts absolute position writes via `setPosition()`. */
   AbsolutePosition = 'absolutePosition',
   /** Camera accepts continuous-move commands via `setVelocity()`. */

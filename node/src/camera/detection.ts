@@ -104,6 +104,8 @@ export interface CameraZones {
   privacy: PrivacyZone[];
   /** Zones that set which object types notify from where. */
   alert: AlertZone[];
+  /** Zones that set where the camera starts to follow an object. */
+  autotrack: AutotrackZone[];
   /** Lines that report objects crossing them. */
   lines: DetectionLine[];
 }
@@ -142,6 +144,23 @@ export interface AlertZone {
   plates?: string[];
   /** When an object counts as inside. Default: contain. */
   match: AlertZoneMatch;
+  /** Zone display color (hex). */
+  color: string;
+}
+
+/**
+ * Autotrack zone configuration.
+ * Drawn on the picture of the home position: an object standing inside (bottom
+ * center of its box) is followed, also when it leaves the zone. Only cameras
+ * with a home position use these zones.
+ */
+export interface AutotrackZone {
+  /** Zone display name. */
+  name: string;
+  /** Polygon points (0-100 percentage coordinates). */
+  points: Point[];
+  /** Labels to follow from inside this zone (empty = every label is followed). */
+  labels: DetectionLabel[];
   /** Zone display color (hex). */
   color: string;
 }
@@ -210,10 +229,8 @@ export interface LicensePlateDetectionSettings {
 export interface PtzAutotrackSettings {
   /** Whether PTZ autotracking is enabled. */
   enabled: boolean;
-  /** Object labels to track (e.g. 'person', 'vehicle'). */
+  /** Object labels to track (e.g. 'person', 'vehicle') while the camera has no autotrack zone. */
   targetLabels: string[];
-  /** Minimum detection confidence to track (0.3 - 1.0). */
-  minConfidence: number;
   /** Dead zone around frame center (0 - 0.3). No motor command while the target is inside this zone. */
   triggerDeadZone: number;
   /**
@@ -233,23 +250,10 @@ export interface PtzAutotrackSettings {
    * short of the target, raise it if it overshoots.
    */
   panRate: number;
-  /** Return to home position when no target is found for homeWaitMs. */
+  /** Return to home position when no target is found for homeWaitMs. With an autotrack zone the camera always returns. */
   returnToHome: boolean;
   /** How long to wait (ms) without a target before returning home. */
   homeWaitMs: number;
-  /**
-   * Smallest target to start following, as a fraction of the frame height
-   * (0 - 0.5). Below it the object is too far away to be worth a move.
-   * 0 disables the limit.
-   */
-  minTargetSize?: number;
-  /**
-   * Largest target to keep following, as a fraction of the frame height
-   * (0 - 1). Above it the object is so close that the picture says nothing,
-   * so the camera holds its position until it moves away again.
-   * 0 disables the limit.
-   */
-  maxTargetSize?: number;
   /** Hours the camera is allowed to follow. Outside them autotracking rests. */
   activeHours?: TimeWindow;
 }

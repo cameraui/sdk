@@ -76,6 +76,8 @@ class CameraZones(TypedDict):
     """Zones where nothing is looked at."""
     alert: list[AlertZone]
     """Zones that set which object types notify from where."""
+    autotrack: list[AutotrackZone]
+    """Zones that set where the camera starts to follow an object."""
     lines: list[DetectionLine]
     """Lines that report objects crossing them."""
 
@@ -111,6 +113,24 @@ class AlertZone(TypedDict):
     are OCR text, so the list is free-form rather than picked from a roster."""
     match: AlertZoneMatch
     """When an object counts as inside. Default: contain."""
+    color: str
+    """Zone display color (hex)."""
+
+
+class AutotrackZone(TypedDict):
+    """
+    Autotrack zone configuration.
+    Drawn on the picture of the home position: an object standing inside
+    (bottom center of its box) is followed, also when it leaves the zone.
+    Only cameras with a home position use these zones.
+    """
+
+    name: str
+    """Zone display name."""
+    points: list[Point]
+    """Polygon points (0-100 percentage coordinates)."""
+    labels: list[DetectionLabel]
+    """Labels to follow from inside this zone (empty = every label is followed)."""
     color: str
     """Zone display color (hex)."""
 
@@ -220,9 +240,7 @@ class PtzAutotrackSettings(TypedDict):
     enabled: bool
     """Whether PTZ autotracking is enabled."""
     targetLabels: list[str]
-    """Object labels to track (e.g. 'person', 'vehicle')."""
-    minConfidence: float
-    """Minimum detection confidence to track (0.3 - 1.0)."""
+    """Object labels to track (e.g. 'person', 'vehicle') while the camera has no autotrack zone."""
     triggerDeadZone: float
     """Dead zone around frame center (0 - 0.3). No motor command while the
     target is inside this zone."""
@@ -238,13 +256,10 @@ class PtzAutotrackSettings(TypedDict):
     speed in normalized frame-widths per second. Lower it if the camera stops
     short of the target, raise it if it overshoots."""
     returnToHome: bool
-    """Return to home position when no target is found for homeWaitMs."""
+    """Return to home position when no target is found for homeWaitMs.
+    With an autotrack zone the camera always returns."""
     homeWaitMs: int
     """How long to wait (ms) without a target before returning home."""
-    minTargetSize: NotRequired[float]
-    """Smallest target to start following, as a fraction of the frame height (0 - 0.5). 0 disables the limit."""
-    maxTargetSize: NotRequired[float]
-    """Largest target to keep following, as a fraction of the frame height (0 - 1). Above it the camera holds its position. 0 disables the limit."""
     activeHours: NotRequired[TimeWindow]
     """Hours the camera is allowed to follow. Outside them autotracking rests."""
 
