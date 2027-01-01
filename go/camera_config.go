@@ -259,6 +259,8 @@ type Camera struct {
 	BaseCamera
 	// Sources are the video input sources.
 	Sources []CameraInput `msgpack:"sources,omitempty" json:"sources,omitempty"`
+	// InactiveSources are the sources the camera is used without.
+	InactiveSources []CameraInactiveSource `msgpack:"inactiveSources,omitempty" json:"inactiveSources,omitempty"`
 }
 
 // CameraPluginInfo identifies the plugin that provides a camera (id + display name).
@@ -287,6 +289,22 @@ type CameraUiSettings struct {
 	// PlayerFormat is the shape of the large player in the UI. Empty means
 	// CameraPlayerFormatPicture.
 	PlayerFormat CameraPlayerFormat `msgpack:"playerFormat,omitempty" json:"playerFormat,omitempty"`
+}
+
+// CameraInactiveSource is a source a camera is used without, because the user
+// switched it off or the camera does not offer it.
+type CameraInactiveSource struct {
+	// ID is the unique source ID.
+	ID string `msgpack:"_id" json:"_id"`
+	// Name is the source display name.
+	Name string `msgpack:"name" json:"name"`
+	// Role is the resolution role of this source.
+	Role CameraRole `msgpack:"role" json:"role"`
+	// Disabled is true when the user switched the source off.
+	Disabled bool `msgpack:"disabled" json:"disabled"`
+	// Unavailable is true when the plugin that serves the camera reported the
+	// source as not offered.
+	Unavailable bool `msgpack:"unavailable" json:"unavailable"`
 }
 
 // CameraConfigInputSettings is a camera input/source definition supplied when
@@ -322,6 +340,9 @@ type CameraConfigInputSettings struct {
 	ChildCameraId string `msgpack:"childCameraId,omitempty" json:"childCameraId,omitempty"`
 	// ChildCameraRole is the role of the ChildCameraId stream shown in the overlay.
 	ChildCameraRole StreamingRole `msgpack:"childCameraRole,omitempty" json:"childCameraRole,omitempty"`
+	// Unavailable is true while the camera does not offer this stream, see
+	// CameraDevice.SetSourceAvailable. Only for sources the plugin serves itself.
+	Unavailable bool `msgpack:"unavailable,omitempty" json:"unavailable,omitempty"`
 	// Urls are the raw source URLs (resolved into streaming URLs by the host).
 	Urls []string `msgpack:"urls,omitempty" json:"urls,omitempty"`
 }

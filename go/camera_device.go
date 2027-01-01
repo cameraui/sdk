@@ -294,11 +294,18 @@ func (d *CameraDevice) Storage() *DeviceStorage {
 	return d.storageDevice
 }
 
-// Sources returns the camera's source list.
+// Sources returns the camera's sources in use.
 func (d *CameraDevice) Sources() []*CameraDeviceSource {
 	d.mu.RLock()
 	defer d.mu.RUnlock()
 	return d.sources
+}
+
+// InactiveSources returns the sources the camera is used without.
+func (d *CameraDevice) InactiveSources() []CameraInactiveSource {
+	d.mu.RLock()
+	defer d.mu.RUnlock()
+	return slices.Clone(d.camera.InactiveSources)
 }
 
 // StreamSource returns the primary streaming source (first high-resolution, or first available).
@@ -415,6 +422,31 @@ func (d *CameraDevice) Disconnect() error {
 	d.mu.Unlock()
 	ctx := context.Background()
 	_, err := d.controllerProxy.Invoke(ctx, "disconnect")
+	return err
+}
+
+// SetSourceAvailable reports whether the camera offers a source that this
+// plugin serves itself. Without it the camera is used as if the source did not
+// exist, its name and settings stay. Meant for streams that come and go with
+// the camera's setup, an outage is a Disconnect. Calls that change nothing are
+// ignored. Only the plugin that owns this camera (via pluginInfo) may report it.
+//
+// The ID comes from Sources or InactiveSources. The call fails when the source
+// is not served by the plugin, or is the last high, mid or low resolution
+// source in use.
+//
+// Example:
+//
+//	if mid := camera.MidResolutionSource(); mid != nil && !streams[sdk.CameraRoleMidRes] {
+//		if err := camera.SetSourceAvailable(mid.ID(), false); err != nil {
+//			return err
+//		}
+//	}
+func (d *CameraDevice) SetSourceAvailable(sourceID string, available bool) error {
+	if info := d.PluginInfo(); info == nil || info.ID != d.info.ID {
+		return nil
+	}
+	_, err := d.controllerProxy.Invoke(context.Background(), "setSourceAvailable", sourceID, available)
 	return err
 }
 

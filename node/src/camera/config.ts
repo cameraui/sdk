@@ -62,8 +62,22 @@ export interface CameraInput {
   childCameraRole?: StreamingRole;
 }
 
+/** Source a camera is used without, because the user switched it off or the camera does not offer it. */
+export interface CameraInactiveSource {
+  /** Unique source ID. */
+  readonly _id: string;
+  /** Source display name. */
+  name: string;
+  /** Resolution role. */
+  role: CameraRole;
+  /** Switched off by the user. */
+  disabled: boolean;
+  /** Reported as not offered by the plugin that serves the camera. */
+  unavailable: boolean;
+}
+
 /** Camera input settings for config. */
-export interface CameraConfigInputSettings extends Omit<CameraInputSettings, '_id' | 'urls'> {
+export interface CameraConfigInputSettings extends Omit<CameraInputSettings, '_id' | 'urls' | 'disabled'> {
   /** Raw source URLs, the server resolves them into streaming URLs. */
   urls?: string[];
 }
@@ -212,4 +226,6 @@ export interface BaseCamera {
 export interface Camera extends BaseCamera {
   /** Video input sources. */
   sources: CameraInput[];
+  /** Sources the camera is used without. */
+  inactiveSources?: CameraInactiveSource[];
 }

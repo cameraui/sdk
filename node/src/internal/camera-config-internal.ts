@@ -22,6 +22,10 @@ export interface CameraInputSettings {
   timeout?: number;
   /** Seconds allowed per RTSP request while connecting. Raise it for cameras that wake slowly. Unset means 5. */
   handshakeTimeout?: number;
+  /** Switched off by the user, the camera is used without this source. */
+  disabled?: boolean;
+  /** The camera does not offer this stream at the moment, see `CameraDevice.setSourceAvailable`. Only for sources the plugin serves itself. */
+  unavailable?: boolean;
   /** User-provided stream URLs. */
   urls: string[];
   /** Child source ID (for snapshot fallback). */

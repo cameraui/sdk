@@ -2,7 +2,7 @@ import type { Observable } from '../observable/index.js';
 import type { Sensor } from '../sensor/base.js';
 import type { DeviceStorage, JsonSchema } from '../storage/index.js';
 import type { LoggerService } from '../types.js';
-import type { Camera, CameraInformation, CameraInput, CameraPluginInfo, CameraUiSettings, PluginAssignments } from './config.js';
+import type { Camera, CameraInactiveSource, CameraInformation, CameraInput, CameraPluginInfo, CameraUiSettings, PluginAssignments } from './config.js';
 import type { CameraDetectionSettings, CameraZones, PtzAutotrackSettings } from './detection.js';
 import type { CameraNotificationSettings } from './notification.js';
 import type { CameraRecordingSettings } from './recording.js';
@@ -136,8 +136,10 @@ export interface CameraDevice {
   readonly frameWorkerSettings: CameraFrameWorkerSettings;
   /** UI display settings. */
   readonly interfaceSettings: CameraUiSettings;
-  /** All video sources. */
+  /** All video sources in use. */
   readonly sources: CameraDeviceSource[];
+  /** Sources the camera is used without. */
+  readonly inactiveSources: CameraInactiveSource[];
   /** Primary streaming source. */
   readonly streamSource: CameraDeviceSource;
   /** High resolution source (if available). */
@@ -207,6 +209,26 @@ export interface CameraDevice {
    * Only the plugin that owns this camera (via pluginInfo) may disconnect it.
    */
   disconnect(): Promise<void>;
+
+  /**
+   * Report whether the camera offers a source that this plugin serves itself. Without it the camera is used
+   * as if the source did not exist, its name and settings stay. Meant for streams that come and go with the
+   * camera's setup, an outage is a `disconnect`. Calls that change nothing are ignored.
+   * Only the plugin that owns this camera (via pluginInfo) may report it.
+   *
+   * @param sourceId - The source ID, from `sources` or `inactiveSources`
+   *
+   * @param available - Whether the camera offers the stream
+   *
+   * @throws {Error} When the source is not served by the plugin, or is the last high, mid or low resolution source in use
+   *
+   * @example
+   * const mid = camera.midResolutionSource;
+   * if (mid && !streams.has('mid-resolution')) {
+   *   await camera.setSourceAvailable(mid._id, false);
+   * }
+   */
+  setSourceAvailable(sourceId: string, available: boolean): Promise<void>;
 
   /**
    * Observe camera property changes.

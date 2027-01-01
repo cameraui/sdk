@@ -14,6 +14,8 @@ class CameraInputSettings(TypedDict):
     hotMode: bool
     preload: bool
     muted: NotRequired[bool]
+    disabled: NotRequired[bool]
+    unavailable: NotRequired[bool]
     urls: list[str]
     childSourceId: NotRequired[str]
     childCameraId: NotRequired[str]

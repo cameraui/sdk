@@ -241,6 +241,8 @@ Camera is BaseCamera with its video sources resolved into streaming URLs.
 	    BaseCamera
 	    // Sources are the video input sources.
 	    Sources []CameraInput `msgpack:"sources,omitempty" json:"sources,omitempty"`
+	    // InactiveSources are the sources the camera is used without.
+	    InactiveSources []CameraInactiveSource `msgpack:"inactiveSources,omitempty" json:"inactiveSources,omitempty"`
 	}
 
 <a name="CameraActivityMode"></a>
@@ -320,6 +322,9 @@ CameraConfigInputSettings is a camera input/source definition supplied when crea
 	    ChildCameraId string `msgpack:"childCameraId,omitempty" json:"childCameraId,omitempty"`
 	    // ChildCameraRole is the role of the ChildCameraId stream shown in the overlay.
 	    ChildCameraRole StreamingRole `msgpack:"childCameraRole,omitempty" json:"childCameraRole,omitempty"`
+	    // Unavailable is true while the camera does not offer this stream, see
+	    // CameraDevice.SetSourceAvailable. Only for sources the plugin serves itself.
+	    Unavailable bool `msgpack:"unavailable,omitempty" json:"unavailable,omitempty"`
 	    // Urls are the raw source URLs (resolved into streaming URLs by the host).
 	    Urls []string `msgpack:"urls,omitempty" json:"urls,omitempty"`
 	}
@@ -475,6 +480,13 @@ ID returns the camera ID.
 
 Implement registers a camera implementation for streaming and/or snapshot. The impl value should implement StreamingInterface, SnapshotInterface, or both.
 
+<a name="CameraDevice.InactiveSources"></a>
+### func \(\*CameraDevice\) InactiveSources
+
+	func (d *CameraDevice) InactiveSources() []CameraInactiveSource
+
+InactiveSources returns the sources the camera is used without.
+
 <a name="CameraDevice.Info"></a>
 ### func \(\*CameraDevice\) Info
 
@@ -608,6 +620,24 @@ RemoveSensor unregisters a sensor this plugin registered on this camera. The per
 
 Room returns the room this camera belongs to.
 
+<a name="CameraDevice.SetSourceAvailable"></a>
+### func \(\*CameraDevice\) SetSourceAvailable
+
+	func (d *CameraDevice) SetSourceAvailable(sourceID string, available bool) error
+
+SetSourceAvailable reports whether the camera offers a source that this plugin serves itself. Without it the camera is used as if the source did not exist, its name and settings stay. Meant for streams that come and go with the camera's setup, an outage is a Disconnect. Calls that change nothing are ignored. Only the plugin that owns this camera \(via pluginInfo\) may report it.
+
+The ID comes from Sources or InactiveSources. The call fails when the source is not served by the plugin, or is the last high, mid or low resolution source in use.
+
+Example:
+
+	if mid := camera.MidResolutionSource(); mid != nil && !streams[sdk.CameraRoleMidRes] {
+		if err := camera.SetSourceAvailable(mid.ID(), false); err != nil {
+			return err
+		}
+	}
+	
+
 <a name="CameraDevice.SnapshotSettings"></a>
 ### func \(\*CameraDevice\) SnapshotSettings
 
@@ -634,7 +664,7 @@ Snooze returns whether detections are snoozed \(paused\).
 
 	func (d *CameraDevice) Sources() []*CameraDeviceSource
 
-Sources returns the camera's source list.
+Sources returns the camera's sources in use.
 
 <a name="CameraDevice.Storage"></a>
 ### func \(\*CameraDevice\) Storage
@@ -804,6 +834,25 @@ CameraFrameWorkerSettings is frame worker \(decoder\) settings.
 	    // while this camera decodes on its assigned worker. Falls back to Decoder
 	    // when nil.
 	    WorkerDecoder *FrameWorkerDecoderSettings `msgpack:"workerDecoder,omitempty" json:"workerDecoder,omitempty"`
+	}
+
+<a name="CameraInactiveSource"></a>
+## type CameraInactiveSource
+
+CameraInactiveSource is a source a camera is used without, because the user switched it off or the camera does not offer it.
+
+	type CameraInactiveSource struct {
+	    // ID is the unique source ID.
+	    ID  string `msgpack:"_id" json:"_id"`
+	    // Name is the source display name.
+	    Name string `msgpack:"name" json:"name"`
+	    // Role is the resolution role of this source.
+	    Role CameraRole `msgpack:"role" json:"role"`
+	    // Disabled is true when the user switched the source off.
+	    Disabled bool `msgpack:"disabled" json:"disabled"`
+	    // Unavailable is true when the plugin that serves the camera reported the
+	    // source as not offered.
+	    Unavailable bool `msgpack:"unavailable" json:"unavailable"`
 	}
 
 <a name="CameraInformation"></a>

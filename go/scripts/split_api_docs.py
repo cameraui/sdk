@@ -108,6 +108,7 @@ BUCKETS: dict[str, str] = {
     "CameraConfigInputSettings": "camera",
     "CameraDevice": "camera",
     "CameraDeviceSource": "camera",
+    "CameraInactiveSource": "camera",
     "CameraInput": "camera",
     "CameraInformation": "camera",
     "CameraPluginInfo": "camera",

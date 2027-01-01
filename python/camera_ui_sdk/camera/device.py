@@ -9,6 +9,7 @@ if TYPE_CHECKING:
     from ..types import LoggerService
 
 from .config import (
+    CameraInactiveSource,
     CameraInformation,
     CameraPluginInfo,
     CameraPropertyObservableObject,
@@ -254,7 +255,12 @@ class CameraDevice(Protocol):
 
     @property
     def sources(self) -> list[CameraDeviceSource]:
-        """All video sources."""
+        """All video sources in use."""
+        ...
+
+    @property
+    def inactiveSources(self) -> list[CameraInactiveSource]:
+        """Sources the camera is used without."""
         ...
 
     @property
@@ -370,6 +376,31 @@ class CameraDevice(Protocol):
         Tell the server this camera is offline.
 
         Only the plugin that owns this camera (via pluginInfo) may disconnect it.
+        """
+        ...
+
+    async def setSourceAvailable(self, sourceId: str, available: bool) -> None:
+        """
+        Report whether the camera offers a source that this plugin serves itself.
+
+        Without it the camera is used as if the source did not exist, its name and settings stay.
+        Meant for streams that come and go with the camera's setup, an outage is a ``disconnect``.
+        Calls that change nothing are ignored.
+        Only the plugin that owns this camera (via pluginInfo) may report it.
+
+        Args:
+            sourceId: The source ID, from ``sources`` or ``inactiveSources``.
+            available: Whether the camera offers the stream.
+
+        Raises:
+            Exception: When the source is not served by the plugin, or is the last high, mid or low resolution source in use.
+
+        Example:
+            ```python
+            mid = camera.midResolutionSource
+            if mid and "mid-resolution" not in streams:
+                await camera.setSourceAvailable(mid._id, False)
+            ```
         """
         ...
 

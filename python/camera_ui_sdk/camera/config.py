@@ -89,6 +89,21 @@ class CameraInput(TypedDict):
     """Role of the ``childCameraId`` stream shown in the overlay."""
 
 
+class CameraInactiveSource(TypedDict):
+    """Source a camera is used without, because the user switched it off or the camera does not offer it."""
+
+    _id: str
+    """Unique source ID."""
+    name: str
+    """Source display name."""
+    role: CameraRole
+    """Resolution role."""
+    disabled: bool
+    """Switched off by the user."""
+    unavailable: bool
+    """Reported as not offered by the plugin that serves the camera."""
+
+
 class CameraConfigInputSettings(TypedDict):
     """Camera input settings for config."""
 
@@ -110,6 +125,8 @@ class CameraConfigInputSettings(TypedDict):
     """Seconds without media before the stream reconnects. Unset means the host default: 5 for cameras, 60 for plugin-served sources."""
     handshakeTimeout: NotRequired[int]
     """Seconds allowed per RTSP request while connecting. Raise it for cameras that wake slowly. Unset means 5."""
+    unavailable: NotRequired[bool]
+    """The camera does not offer this stream at the moment, see ``CameraDevice.setSourceAvailable``. Only for sources the plugin serves itself."""
     childSourceId: NotRequired[str]
     """Child source ID (for snapshot fallback)."""
     childCameraId: NotRequired[str]
@@ -358,6 +375,8 @@ class Camera(BaseCamera):
 
     sources: list[CameraInput]
     """Video input sources."""
+    inactiveSources: NotRequired[list[CameraInactiveSource]]
+    """Sources the camera is used without."""
 
 
 CameraPublicProperties = Literal[
@@ -383,6 +402,7 @@ CameraPublicProperties = Literal[
     "plugins",
     "assignments",
     "sources",
+    "inactiveSources",
 ]
 """Camera public property names for observation."""
 
