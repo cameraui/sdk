@@ -20,6 +20,8 @@ export enum PTZCapability {
   RelativeMove = 'relativeMove',
   /** Camera turns one fixed step per relative move, whatever displacement was asked for. Set it together with `RelativeMove`. */
   StepMove = 'stepMove',
+  /** Camera turns to a point of its picture. Not needed with an exact `RelativeMove`, camera.ui works out the displacement itself. */
+  PointMove = 'pointMove',
   /** Camera accepts absolute position writes via `setPosition()`. */
   AbsolutePosition = 'absolutePosition',
   /** Camera accepts continuous-move commands via `setVelocity()`. */
@@ -40,6 +42,8 @@ export enum PTZProperty {
   TargetPreset = 'targetPreset',
   /** Relative displacement move command (write-only). */
   RelativeMove = 'relativeMove',
+  /** Turn to a point of the picture (write-only command). */
+  PointMove = 'pointMove',
   /** Move to the home position (write-only command, carries no state). */
   Home = 'home',
 }
@@ -91,6 +95,17 @@ export interface PTZRelativeMove {
   zoomDelta: number;
 }
 
+/**
+ * A point of the camera picture. The top left corner is `(0, 0)`, the bottom
+ * right corner `(1, 1)`.
+ */
+export interface PTZPoint {
+  /** Horizontal position, `0` is the left edge. */
+  x: number;
+  /** Vertical position, `0` is the top edge. */
+  y: number;
+}
+
 /** Property values of a PTZ control. */
 export interface PTZControlProperties {
   [PTZProperty.Position]: PTZPosition;
@@ -99,6 +114,7 @@ export interface PTZControlProperties {
   [PTZProperty.Velocity]?: PTZDirection;
   [PTZProperty.TargetPreset]?: string;
   [PTZProperty.RelativeMove]?: PTZRelativeMove;
+  [PTZProperty.PointMove]?: PTZPoint;
 }
 
 /** Read-only proxy interface for a PTZ control. */
@@ -113,6 +129,7 @@ export interface PTZControlLike extends SensorLike {
   getValue(property: PTZProperty.Velocity): PTZDirection | undefined;
   getValue(property: PTZProperty.TargetPreset): string | undefined;
   getValue(property: PTZProperty.RelativeMove): PTZRelativeMove | undefined;
+  getValue(property: PTZProperty.PointMove): PTZPoint | undefined;
   getValue(property: string): unknown;
 }
 
@@ -219,6 +236,24 @@ export class PTZControl<TStorage extends object = Record<string, any>> extends S
   }
 
   /**
+   * Turn the camera until a point of its current picture is in the centre.
+   * Override to drive hardware and call `await super.setPointMove(value)` after
+   * success to sync the SDK state. End the move early when another command
+   * arrives. Advertise {@link PTZCapability.PointMove} when you override it.
+   *
+   * @param value - Point of the picture to turn to.
+   *
+   * @example
+   * ```ts
+   * // a point to the right, at half height
+   * await ptz.setPointMove({ x: 0.8, y: 0.5 });
+   * ```
+   */
+  async setPointMove(value: PTZPoint): Promise<void> {
+    this._writeState({ [PTZProperty.PointMove]: value });
+  }
+
+  /**
    * Preset-move command. Override to drive hardware and call
    * `await super.setTargetPreset(value)` after success to sync the SDK state.
    *
@@ -276,7 +311,7 @@ export class PTZControl<TStorage extends object = Record<string, any>> extends S
 
   /** @internal */
   protected override _isCommand(property: string): boolean {
-    return (property as PTZProperty) === PTZProperty.RelativeMove;
+    return [PTZProperty.RelativeMove, PTZProperty.PointMove].includes(property as PTZProperty);
   }
 
   /** @internal */
@@ -293,6 +328,9 @@ export class PTZControl<TStorage extends object = Record<string, any>> extends S
         return;
       case PTZProperty.RelativeMove:
         await this.setRelativeMove(value as PTZRelativeMove);
+        return;
+      case PTZProperty.PointMove:
+        await this.setPointMove(value as PTZPoint);
         return;
       case PTZProperty.Home:
         await this.goHome();
@@ -315,6 +353,7 @@ export const ptzMeta = defineSensor({
     [PTZProperty.Velocity]: { type: 'object', writable: true, internal: true },
     [PTZProperty.TargetPreset]: { type: 'string', writable: true },
     [PTZProperty.RelativeMove]: { type: 'object', writable: true, command: true, internal: true },
+    [PTZProperty.PointMove]: { type: 'object', writable: true, command: true, internal: true },
     [PTZProperty.Home]: { type: 'boolean', writable: true, internal: true },
   },
   semantics: null,

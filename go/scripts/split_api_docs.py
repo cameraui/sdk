@@ -191,6 +191,7 @@ BUCKETS: dict[str, str] = {
     "PropertyChangeEvent": "camera",
     "PTZCapability": "camera",
     "PTZDirection": "camera",
+    "PTZPoint": "camera",
     "PTZPosition": "camera",
     "PTZRelativeMove": "camera",
     "Sensor": "sensor",

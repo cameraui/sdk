@@ -29,6 +29,8 @@ class PTZCapability(StrEnum):
     """Camera executes relative displacement moves."""
     StepMove = "stepMove"
     """Camera turns one fixed step per relative move, whatever displacement was asked for. Set it together with `RelativeMove`."""
+    PointMove = "pointMove"
+    """Camera turns to a point of its picture. Not needed with an exact `RelativeMove`, camera.ui works out the displacement itself."""
     AbsolutePosition = "absolutePosition"
     """Camera accepts absolute position writes via `setPosition()`."""
     VelocityControl = "velocityControl"
@@ -50,6 +52,8 @@ class PTZProperty(StrEnum):
     """Target preset to move to, None until a preset was requested."""
     RelativeMove = "relativeMove"
     """Relative displacement move command (write-only)."""
+    PointMove = "pointMove"
+    """Turn to a point of the picture (write-only command)."""
     Home = "home"
     """Move to the home position (write-only command, carries no state)."""
 
@@ -103,6 +107,17 @@ class PTZRelativeMove(TypedDict):
     """Zoom change, positive zooms in."""
 
 
+class PTZPoint(TypedDict):
+    """A point of the camera picture. The top left corner is ``(0, 0)``, the
+    bottom right corner ``(1, 1)``.
+    """
+
+    x: float
+    """Horizontal position, ``0`` is the left edge."""
+    y: float
+    """Vertical position, ``0`` is the top edge."""
+
+
 class PTZControlProperties(TypedDict):
     """Property values of a PTZ control."""
 
@@ -112,6 +127,7 @@ class PTZControlProperties(TypedDict):
     velocity: NotRequired[PTZDirection | None]
     targetPreset: NotRequired[str | None]
     relativeMove: NotRequired[PTZRelativeMove | None]
+    pointMove: NotRequired[PTZPoint | None]
 
 
 class PTZPropertyChangeData(TypedDict):
@@ -119,7 +135,7 @@ class PTZPropertyChangeData(TypedDict):
 
     property: str
     """Name of the changed property, a PTZProperty value."""
-    value: PTZPosition | bool | list[str] | PTZDirection | PTZRelativeMove | str | None
+    value: PTZPosition | bool | list[str] | PTZDirection | PTZRelativeMove | PTZPoint | str | None
     """New value of the property."""
 
 
@@ -152,6 +168,8 @@ class PTZControlLike(SensorLike, Protocol):
     def getValue(self, property: Literal[PTZProperty.TargetPreset]) -> str | None: ...
     @overload
     def getValue(self, property: Literal[PTZProperty.RelativeMove]) -> PTZRelativeMove | None: ...
+    @overload
+    def getValue(self, property: Literal[PTZProperty.PointMove]) -> PTZPoint | None: ...
     @overload
     def getValue(self, property: str) -> object | None: ...
 
@@ -286,6 +304,23 @@ class PTZControl(Sensor[PTZControlProperties, TStorage, PTZCapability], Generic[
         """
         self._write_state({PTZProperty.RelativeMove.value: value})
 
+    async def setPointMove(self, value: PTZPoint) -> None:
+        """Turn the camera until a point of its current picture is in the centre.
+        Override to drive hardware and call `await super().setPointMove(value)`
+        after success to sync the SDK state. End the move early when another
+        command arrives. Advertise `PTZCapability.PointMove` when you override it.
+
+        Args:
+            value: Point of the picture to turn to.
+
+        Example:
+            ```python
+            # a point to the right, at half height
+            await ptz.setPointMove({"x": 0.8, "y": 0.5})
+            ```
+        """
+        self._write_state({PTZProperty.PointMove.value: value})
+
     async def setTargetPreset(self, value: str | None) -> None:
         """Preset-move command. Override to drive hardware and call
         `await super().setTargetPreset(value)` after success to sync the SDK state.
@@ -338,7 +373,7 @@ class PTZControl(Sensor[PTZControlProperties, TStorage, PTZCapability], Generic[
         await self.setPosition({"pan": 0, "tilt": 0, "zoom": 0})
 
     def _is_command(self, property: str) -> bool:
-        return property == PTZProperty.RelativeMove.value
+        return property in (PTZProperty.RelativeMove.value, PTZProperty.PointMove.value)
 
     async def _apply_value(self, property: str, value: Any) -> None:
         """Routes generic property writes to the semantic setters."""
@@ -353,6 +388,9 @@ class PTZControl(Sensor[PTZControlProperties, TStorage, PTZCapability], Generic[
             return
         if property == PTZProperty.RelativeMove.value:
             await self.setRelativeMove(value)
+            return
+        if property == PTZProperty.PointMove.value:
+            await self.setPointMove(value)
             return
         if property == PTZProperty.Home.value:
             await self.goHome()

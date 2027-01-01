@@ -1510,6 +1510,7 @@ PTZCapability is an optional capability of a PTZ control.
 	    PTZCapabilityHome             PTZCapability = "home"             // Camera supports a home position
 	    PTZCapabilityRelativeMove     PTZCapability = "relativeMove"     // Camera executes relative displacement moves
 	    PTZCapabilityStepMove         PTZCapability = "stepMove"         // Camera turns one fixed step per relative move, whatever displacement was asked for. Set it together with PTZCapabilityRelativeMove
+	    PTZCapabilityPointMove        PTZCapability = "pointMove"        // Camera turns to a point of its picture. Not needed with an exact PTZCapabilityRelativeMove, camera.ui works out the displacement itself
 	    PTZCapabilityAbsolutePosition PTZCapability = "absolutePosition" // Camera accepts absolute position writes via `setPosition()`
 	    PTZCapabilityVelocityControl  PTZCapability = "velocityControl"  // Camera accepts continuous-move commands via `setVelocity()`
 	)
@@ -1528,6 +1529,18 @@ Speeds are in normalized range \[\-1, 1\] where \-1 is maximum speed in the nega
 	    TiltSpeed float64 `msgpack:"tiltSpeed" json:"tiltSpeed"`
 	    // ZoomSpeed is the zoom speed, positive zooms in.
 	    ZoomSpeed float64 `msgpack:"zoomSpeed" json:"zoomSpeed"`
+	}
+
+<a name="PTZPoint"></a>
+## type PTZPoint
+
+PTZPoint is a point of the camera picture. The top left corner is \(0, 0\), the bottom right corner \(1, 1\).
+
+	type PTZPoint struct {
+	    // X is the horizontal position, 0 is the left edge.
+	    X   float64 `msgpack:"x" json:"x"`
+	    // Y is the vertical position, 0 is the top edge.
+	    Y   float64 `msgpack:"y" json:"y"`
 	}
 
 <a name="PTZPosition"></a>

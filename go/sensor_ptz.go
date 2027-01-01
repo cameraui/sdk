@@ -12,6 +12,7 @@ const (
 	PTZCapabilityHome             PTZCapability = "home"             // Camera supports a home position
 	PTZCapabilityRelativeMove     PTZCapability = "relativeMove"     // Camera executes relative displacement moves
 	PTZCapabilityStepMove         PTZCapability = "stepMove"         // Camera turns one fixed step per relative move, whatever displacement was asked for. Set it together with PTZCapabilityRelativeMove
+	PTZCapabilityPointMove        PTZCapability = "pointMove"        // Camera turns to a point of its picture. Not needed with an exact PTZCapabilityRelativeMove, camera.ui works out the displacement itself
 	PTZCapabilityAbsolutePosition PTZCapability = "absolutePosition" // Camera accepts absolute position writes via `setPosition()`
 	PTZCapabilityVelocityControl  PTZCapability = "velocityControl"  // Camera accepts continuous-move commands via `setVelocity()`
 )
@@ -27,6 +28,7 @@ const (
 	PTZPropertyVelocity     PTZProperty = "velocity"     // Current movement velocity (continuous move). Undefined until a continuous move was issued
 	PTZPropertyTargetPreset PTZProperty = "targetPreset" // Target preset to move to. Undefined until a preset was requested
 	PTZPropertyRelativeMove PTZProperty = "relativeMove" // Relative displacement move command (write-only)
+	PTZPropertyPointMove    PTZProperty = "pointMove"    // Turn to a point of the picture (write-only command)
 	PTZPropertyHome         PTZProperty = "home"         // Move to the home position (write-only command, carries no state)
 )
 
@@ -70,10 +72,20 @@ type PTZRelativeMove struct {
 	ZoomDelta float64 `msgpack:"zoomDelta" json:"zoomDelta"`
 }
 
+// PTZPoint is a point of the camera picture. The top left corner is (0, 0), the
+// bottom right corner (1, 1).
+type PTZPoint struct {
+	// X is the horizontal position, 0 is the left edge.
+	X float64 `msgpack:"x" json:"x"`
+	// Y is the vertical position, 0 is the top edge.
+	Y float64 `msgpack:"y" json:"y"`
+}
+
 type ptzSetters interface {
 	SetPosition(value PTZPosition) error
 	SetVelocity(value PTZDirection) error
 	SetRelativeMove(value PTZRelativeMove) error
+	SetPointMove(value PTZPoint) error
 	SetTargetPreset(value string) error
 	GoHome() error
 }
@@ -180,6 +192,20 @@ func (s *PTZControl) SetRelativeMove(value PTZRelativeMove) error {
 	return nil
 }
 
+// SetPointMove turns the camera until a point of its current picture is in the
+// centre. Shadow this method to drive hardware and call the embedded method
+// after success to sync the SDK state. End the move early when another command
+// arrives. Advertise PTZCapabilityPointMove when you shadow it.
+//
+// Example:
+//
+//	// a point to the right, at half height
+//	ptz.SetPointMove(PTZPoint{X: 0.8, Y: 0.5})
+func (s *PTZControl) SetPointMove(value PTZPoint) error {
+	s.writeState(map[string]any{PTZPropertyPointMove: value})
+	return nil
+}
+
 // SetTargetPreset sets the target preset ID. The property is unset until this
 // runs.
 //
@@ -220,7 +246,7 @@ func (s *PTZControl) GoHome() error {
 }
 
 func (s *PTZControl) isCommand(property string) bool {
-	return property == PTZPropertyRelativeMove
+	return property == PTZPropertyRelativeMove || property == PTZPropertyPointMove
 }
 
 func (s *PTZControl) applyValue(property string, value any) error {
@@ -247,6 +273,12 @@ func (s *PTZControl) applyValue(property string, value any) error {
 	case PTZPropertyRelativeMove:
 		if move, ok := coercePTZRelativeMove(value); ok {
 			if err := setters.SetRelativeMove(move); err != nil {
+				return err
+			}
+		}
+	case PTZPropertyPointMove:
+		if point, ok := coercePTZPoint(value); ok {
+			if err := setters.SetPointMove(point); err != nil {
 				return err
 			}
 		}
@@ -295,4 +327,16 @@ func coercePTZRelativeMove(value any) (PTZRelativeMove, bool) {
 		return PTZRelativeMove{PanDelta: pan, TiltDelta: tilt, ZoomDelta: zoom}, true
 	}
 	return PTZRelativeMove{}, false
+}
+
+func coercePTZPoint(value any) (PTZPoint, bool) {
+	switch v := value.(type) {
+	case PTZPoint:
+		return v, true
+	case map[string]any:
+		x, _ := toFloat64(v["x"])
+		y, _ := toFloat64(v["y"])
+		return PTZPoint{X: x, Y: y}, true
+	}
+	return PTZPoint{}, false
 }

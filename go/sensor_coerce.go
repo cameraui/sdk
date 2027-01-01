@@ -145,6 +145,7 @@ var propertyTypeRegistry = map[SensorType]map[string]coerceFunc{
 		"velocity":     coerceViaRoundTrip[PTZDirection],
 		"targetPreset": coerceString,
 		"relativeMove": coerceViaRoundTrip[PTZRelativeMove],
+		"pointMove":    coerceViaRoundTrip[PTZPoint],
 		"home":         coerceBool,
 	},
 	SensorTypeSecuritySystem: {

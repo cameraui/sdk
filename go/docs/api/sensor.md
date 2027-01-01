@@ -4671,6 +4671,19 @@ Example:
 	ptz.SetMoving(true)
 	
 
+<a name="PTZControl.SetPointMove"></a>
+### func \(\*PTZControl\) SetPointMove
+
+	func (s *PTZControl) SetPointMove(value PTZPoint) error
+
+SetPointMove turns the camera until a point of its current picture is in the centre. Shadow this method to drive hardware and call the embedded method after success to sync the SDK state. End the move early when another command arrives. Advertise PTZCapabilityPointMove when you shadow it.
+
+Example:
+
+	// a point to the right, at half height
+	ptz.SetPointMove(PTZPoint{X: 0.8, Y: 0.5})
+	
+
 <a name="PTZControl.SetPosition"></a>
 ### func \(\*PTZControl\) SetPosition
 
@@ -4754,6 +4767,7 @@ PTZProperty is a property name of a PTZ control.
 	    PTZPropertyVelocity     PTZProperty = "velocity"     // Current movement velocity (continuous move). Undefined until a continuous move was issued
 	    PTZPropertyTargetPreset PTZProperty = "targetPreset" // Target preset to move to. Undefined until a preset was requested
 	    PTZPropertyRelativeMove PTZProperty = "relativeMove" // Relative displacement move command (write-only)
+	    PTZPropertyPointMove    PTZProperty = "pointMove"    // Turn to a point of the picture (write-only command)
 	    PTZPropertyHome         PTZProperty = "home"         // Move to the home position (write-only command, carries no state)
 	)
 

@@ -6,6 +6,7 @@ type shadowPTZ struct {
 	*PTZControl
 	velocities []PTZDirection
 	positions  []PTZPosition
+	points     []PTZPoint
 }
 
 func (s *shadowPTZ) SetVelocity(value PTZDirection) error {
@@ -16,6 +17,11 @@ func (s *shadowPTZ) SetVelocity(value PTZDirection) error {
 func (s *shadowPTZ) SetPosition(value PTZPosition) error {
 	s.positions = append(s.positions, value)
 	return s.PTZControl.SetPosition(value)
+}
+
+func (s *shadowPTZ) SetPointMove(value PTZPoint) error {
+	s.points = append(s.points, value)
+	return s.PTZControl.SetPointMove(value)
 }
 
 type shadowSiren struct {
@@ -46,6 +52,13 @@ func TestUpdateValueReachesShadowedSetters(t *testing.T) {
 	}
 	if len(ptz.positions) != 1 || ptz.positions[0] != (PTZPosition{}) {
 		t.Fatalf("home did not reach the shadowed SetPosition: %v", ptz.positions)
+	}
+
+	if err := ptz.UpdateValue("pointMove", map[string]any{"x": int8(1), "y": 0.25}); err != nil {
+		t.Fatal(err)
+	}
+	if want := (PTZPoint{X: 1, Y: 0.25}); len(ptz.points) != 1 || ptz.points[0] != want {
+		t.Fatalf("points = %v, want [%v]", ptz.points, want)
 	}
 
 	siren := &shadowSiren{SirenControl: NewSirenControl("siren")}
