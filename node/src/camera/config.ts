@@ -77,7 +77,7 @@ export interface CameraInactiveSource {
 }
 
 /** Camera input settings for config. */
-export interface CameraConfigInputSettings extends Omit<CameraInputSettings, '_id' | 'urls' | 'disabled'> {
+export interface CameraConfigInputSettings extends Omit<CameraInputSettings, '_id' | 'urls' | 'disabled' | 'pipDisabled'> {
   /** Raw source URLs, the server resolves them into streaming URLs. */
   urls?: string[];
 }

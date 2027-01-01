@@ -450,6 +450,30 @@ func (d *CameraDevice) SetSourceAvailable(sourceID string, available bool) error
 	return err
 }
 
+// SetPipCamera suggests another camera of this plugin as picture-in-picture,
+// for example the second lens of the same device. It applies to every source
+// where the user picked nothing else. The other camera may be added later, the
+// server links the two as soon as both exist. Calls that change nothing are
+// ignored. Only the plugin that owns this camera (via pluginInfo) may suggest it.
+//
+// nativeID is the NativeID of the other camera, an empty one withdraws the
+// suggestion.
+//
+// Example:
+//
+//	if device.Lenses > 1 {
+//		if err := camera.SetPipCamera(device.Serial + ":lens2"); err != nil {
+//			return err
+//		}
+//	}
+func (d *CameraDevice) SetPipCamera(nativeID string) error {
+	if info := d.PluginInfo(); info == nil || info.ID != d.info.ID {
+		return nil
+	}
+	_, err := d.controllerProxy.Invoke(context.Background(), "setPipCamera", nativeID)
+	return err
+}
+
 // AddSensor registers a sensor that belongs to this camera's hardware
 // (spotlight, siren, PTZ, battery, ...). The host assigns it to this camera
 // and reconciles it across restarts like a standalone sensor.

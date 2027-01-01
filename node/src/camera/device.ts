@@ -231,6 +231,21 @@ export interface CameraDevice {
   setSourceAvailable(sourceId: string, available: boolean): Promise<void>;
 
   /**
+   * Suggest another camera of this plugin as picture-in-picture, for example the second lens of the same device.
+   * It applies to every source where the user picked nothing else. The other camera may be added later, the
+   * server links the two as soon as both exist. Calls that change nothing are ignored.
+   * Only the plugin that owns this camera (via pluginInfo) may suggest it.
+   *
+   * @param nativeId - The `nativeId` of the other camera, `undefined` withdraws the suggestion
+   *
+   * @example
+   * if (device.lenses > 1) {
+   *   await camera.setPipCamera(`${device.serial}:lens2`);
+   * }
+   */
+  setPipCamera(nativeId: string | undefined): Promise<void>;
+
+  /**
    * Observe camera property changes.
    *
    * @param property - Property name(s) to observe

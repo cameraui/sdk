@@ -20,6 +20,7 @@ class CameraInputSettings(TypedDict):
     childSourceId: NotRequired[str]
     childCameraId: NotRequired[str]
     childCameraRole: NotRequired[StreamingRole]
+    pipDisabled: NotRequired[bool]
 
 
 class CameraConfigPartial(TypedDict, total=False):

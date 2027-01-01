@@ -404,6 +404,25 @@ class CameraDevice(Protocol):
         """
         ...
 
+    async def setPipCamera(self, nativeId: str | None) -> None:
+        """
+        Suggest another camera of this plugin as picture-in-picture, for example the second lens of the same device.
+
+        It applies to every source where the user picked nothing else. The other camera may be added later,
+        the server links the two as soon as both exist. Calls that change nothing are ignored.
+        Only the plugin that owns this camera (via pluginInfo) may suggest it.
+
+        Args:
+            nativeId: The ``nativeId`` of the other camera, ``None`` withdraws the suggestion.
+
+        Example:
+            ```python
+            if device.lenses > 1:
+                await camera.setPipCamera(f"{device.serial}:lens2")
+            ```
+        """
+        ...
+
     def onPropertyChange(
         self, property: CameraPublicProperties | list[CameraPublicProperties]
     ) -> Observable[CameraPropertyObservableObject]:

@@ -620,6 +620,24 @@ RemoveSensor unregisters a sensor this plugin registered on this camera. The per
 
 Room returns the room this camera belongs to.
 
+<a name="CameraDevice.SetPipCamera"></a>
+### func \(\*CameraDevice\) SetPipCamera
+
+	func (d *CameraDevice) SetPipCamera(nativeID string) error
+
+SetPipCamera suggests another camera of this plugin as picture\-in\-picture, for example the second lens of the same device. It applies to every source where the user picked nothing else. The other camera may be added later, the server links the two as soon as both exist. Calls that change nothing are ignored. Only the plugin that owns this camera \(via pluginInfo\) may suggest it.
+
+nativeID is the NativeID of the other camera, an empty one withdraws the suggestion.
+
+Example:
+
+	if device.Lenses > 1 {
+		if err := camera.SetPipCamera(device.Serial + ":lens2"); err != nil {
+			return err
+		}
+	}
+	
+
 <a name="CameraDevice.SetSourceAvailable"></a>
 ### func \(\*CameraDevice\) SetSourceAvailable
 

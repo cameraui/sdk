@@ -34,6 +34,8 @@ export interface CameraInputSettings {
   childCameraId?: string;
   /** Role of the `childCameraId` stream shown in the overlay. */
   childCameraRole?: StreamingRole;
+  /** The user wants no picture-in-picture here, not even the one from `CameraDevice.setPipCamera`. */
+  pipDisabled?: boolean;
 }
 
 export type CameraConfigPartial = Partial<BaseCameraConfig> & { sources?: Partial<CameraConfigInputSettings>[] };
